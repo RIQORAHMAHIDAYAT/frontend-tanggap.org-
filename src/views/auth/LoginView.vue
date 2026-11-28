@@ -140,143 +140,28 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AuthLayout from '../../components/layouts/AuthLayout.vue'
 import { authService } from '../../services/authService'
+import { useGoogleAuth, getRedirectPathByRole } from '../../composables/useGoogleAuth'
 
 const router = useRouter()
+const { isGoogleLoading, initGoogleOneTap, triggerGoogleOAuth } = useGoogleAuth()
 
 const email = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const errorMsg = ref('')
 const isSubmitting = ref(false)
-const isGoogleLoading = ref(false)
 const showGoogleFeatureNotice = ref(false)
 
-const GOOGLE_CLIENT_ID = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID || '354097984425-4gbg3j9e2jes4cl3cs39dr98kap2huqc.apps.googleusercontent.com'
-
-const loadGoogleScript = (): Promise<void> => {
-  return new Promise((resolve, reject) => {
-    if (typeof window !== 'undefined' && (window as any).google?.accounts) {
-      resolve()
-      return
-    }
-    const existingScript = document.getElementById('google-jssdk')
-    if (existingScript) {
-      existingScript.addEventListener('load', () => resolve())
-      existingScript.addEventListener('error', () => reject(new Error('Gagal memuat Google Sign-In SDK')))
-      return
-    }
-    const script = document.createElement('script')
-    script.id = 'google-jssdk'
-    script.src = 'https://accounts.google.com/gsi/client'
-    script.async = true
-    script.defer = true
-    script.onload = () => resolve()
-    script.onerror = () => reject(new Error('Gagal memuat Google Sign-In SDK'))
-    document.head.appendChild(script)
-  })
-}
-
 onMounted(() => {
-  // Preload Google SDK agar langsung siap saat tombol diklik
-  loadGoogleScript().then(() => {
-    const google = (window as any).google
-    if (google?.accounts?.id) {
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: async (response: any) => {
-          if (response?.credential) {
-            isGoogleLoading.value = true
-            try {
-              const res = await authService.loginWithGoogle({
-                credential: response.credential,
-              })
-              const userRole = res.user?.role || 'Siswa'
-              router.push(getRedirectPathByRole(userRole))
-            } catch (err: any) {
-              console.error('One Tap error:', err)
-              errorMsg.value = err?.message || 'Login dengan Google gagal di server.'
-            } finally {
-              isGoogleLoading.value = false
-            }
-          }
-        },
-      })
-      // Tampilkan Google One Tap jika browser mendukung dan ada sesi Google aktif
-      google.accounts.id.prompt()
-    }
-  }).catch(() => {
-    // Silent catch, akan dicoba kembali saat tombol diklik
+  initGoogleOneTap((msg) => {
+    errorMsg.value = msg
   })
 })
 
-const getRedirectPathByRole = (role?: string): string => {
-  const r = String(role || '').toLowerCase()
-  if (r.includes('admin')) return '/dashboard_admin'
-  if (r.includes('guru') || r.includes('teacher') || r.includes('sekolah')) return '/dashboard_guru'
-  return '/dashboard'
-}
-
-const handleGoogleLogin = async () => {
-  errorMsg.value = ''
-  isGoogleLoading.value = true
-
-  try {
-    await loadGoogleScript()
-    const google = (window as any).google
-
-    if (!google?.accounts?.oauth2) {
-      throw new Error('Layanan Google Sign-In belum siap. Silakan muat ulang halaman.')
-    }
-
-    const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: GOOGLE_CLIENT_ID,
-      scope: 'email profile openid',
-      prompt: 'select_account',
-      callback: async (tokenResponse: any) => {
-        if (tokenResponse.error) {
-          isGoogleLoading.value = false
-          // Jika user menutup popup atau membatalkan, tidak perlu tampilkan error merah
-          if (tokenResponse.error === 'access_denied') {
-            return
-          }
-          errorMsg.value = 'Gagal autentikasi Google: ' + tokenResponse.error
-          return
-        }
-
-        try {
-          const res = await authService.loginWithGoogle({
-            access_token: tokenResponse.access_token,
-          })
-
-          const userRole = res.user?.role || 'Siswa'
-          router.push(getRedirectPathByRole(userRole))
-        } catch (loginErr: any) {
-          console.error('Google backend auth error:', loginErr)
-          errorMsg.value = loginErr?.message || 'Login dengan Google gagal di server.'
-        } finally {
-          isGoogleLoading.value = false
-        }
-      },
-      error_callback: (err: any) => {
-        isGoogleLoading.value = false
-        // Jangan tampilkan pesan error jika user hanya sengaja menutup jendela popup
-        if (err?.type === 'popup_closed' || err?.type === 'user_cancel') {
-          return
-        }
-        if (err?.type === 'popup_blocked_by_browser') {
-          errorMsg.value = 'Jendela login Google diblokir peramban. Silakan izinkan pop-up di browser Anda.'
-          return
-        }
-        console.warn('Google popup notice:', err)
-      }
-    })
-
-    tokenClient.requestAccessToken({ prompt: 'select_account' })
-  } catch (err: any) {
-    isGoogleLoading.value = false
-    console.error('Google Sign-in exception:', err)
-    errorMsg.value = err?.message || 'Gagal memulai login dengan Google.'
-  }
+const handleGoogleLogin = () => {
+  triggerGoogleOAuth((msg) => {
+    errorMsg.value = msg
+  })
 }
 
 const handleLogin = async () => {

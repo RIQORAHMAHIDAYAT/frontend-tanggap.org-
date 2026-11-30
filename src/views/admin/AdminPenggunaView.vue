@@ -80,61 +80,68 @@
           <span>Geser tabel ke samping untuk melihat detail</span>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[760px]">
+          <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-slate-100 text-slate-500 text-xs sm:text-sm font-bold uppercase tracking-wider">
-                <th class="py-5 px-6 sm:px-8">Nama</th>
-                <th class="py-5 px-6">Email</th>
-                <th class="py-5 px-6">Role</th>
-                <th class="py-5 px-6">Tanggal Daftar</th>
-                <th class="py-5 px-6">Status</th>
-                <th class="py-5 px-6 text-center">Aksi</th>
+              <tr class="border-b border-slate-100 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <th class="py-4 px-4 lg:px-5">Nama & Sekolah</th>
+                <th class="py-4 px-3.5 lg:px-4">Email</th>
+                <th class="py-4 px-3.5 lg:px-4">Role</th>
+                <th class="py-4 px-3.5 lg:px-4 whitespace-nowrap">Tanggal Daftar</th>
+                <th class="py-4 px-3.5 lg:px-4">Status</th>
+                <th class="py-4 px-4 lg:px-5 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-sm sm:text-base">
+            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
               <tr
                 v-for="user in filteredUsers"
                 :key="user.id"
                 class="hover:bg-slate-50/70 transition-colors"
               >
-                <td class="py-5 px-6 sm:px-8 font-bold text-slate-900">
-                  {{ user.name }}
+                <td class="py-4 px-4 lg:px-5 max-w-[200px]">
+                  <div class="font-bold text-slate-900 truncate" :title="user.name">
+                    {{ user.name }}
+                  </div>
+                  <div class="text-xs text-slate-500 font-medium mt-0.5 truncate" :title="user.school || 'Belum ada sekolah'">
+                    {{ user.school || 'Belum ada sekolah' }}
+                  </div>
                 </td>
 
-                <td class="py-5 px-6 text-slate-600 font-medium">
-                  {{ user.email }}
+                <td class="py-4 px-3.5 lg:px-4 text-slate-600 font-medium max-w-[180px] xl:max-w-[230px]">
+                  <div class="truncate" :title="user.email">
+                    {{ user.email }}
+                  </div>
                 </td>
 
-                <td class="py-5 px-6 font-semibold text-slate-700">
+                <td class="py-4 px-3.5 lg:px-4 font-semibold text-slate-700 whitespace-nowrap">
                   {{ user.role }}
                 </td>
 
-                <td class="py-5 px-6 text-slate-600 font-medium">
+                <td class="py-4 px-3.5 lg:px-4 text-slate-600 font-medium whitespace-nowrap">
                   {{ user.date }}
                 </td>
 
-                <td class="py-5 px-6">
+                <td class="py-4 px-3.5 lg:px-4 whitespace-nowrap">
                   <span
-                    class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold inline-block whitespace-nowrap"
+                    class="px-3 py-1 rounded-xl text-xs font-semibold inline-block whitespace-nowrap"
                     :class="user.status === 'Aktif' ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#FEE2E2] text-[#EF4444]'"
                   >
                     {{ user.status }}
                   </span>
                 </td>
 
-                <td class="py-5 px-6 text-center">
-                  <div class="flex items-center justify-center gap-2">
+                <td class="py-4 px-4 lg:px-5 text-center whitespace-nowrap">
+                  <div class="flex items-center justify-center gap-1.5">
                     <button
                       @click="openDetail(user)"
                       type="button"
-                      class="px-3.5 py-1.5 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 active:scale-95 font-bold text-xs sm:text-sm transition-all cursor-pointer"
+                      class="px-3 py-1.5 rounded-lg border border-blue-600 text-blue-600 hover:bg-blue-50 active:scale-95 font-bold text-xs transition-all cursor-pointer"
                     >
                       Detail
                     </button>
                     <button
                       @click="confirmDeleteUser(user)"
                       type="button"
-                      class="px-3 py-1.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 active:scale-95 font-bold text-xs sm:text-sm transition-all cursor-pointer"
+                      class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 active:scale-95 font-bold text-xs transition-all cursor-pointer"
                       title="Hapus Pengguna"
                     >
                       Hapus
@@ -428,6 +435,10 @@
             <span class="text-slate-500 font-medium">Peran / Role:</span>
             <span class="font-bold text-slate-800">{{ selectedUser.role }}</span>
           </div>
+          <div class="flex justify-between py-1 border-b border-slate-200/60 gap-4">
+            <span class="text-slate-500 font-medium shrink-0">Asal Sekolah:</span>
+            <span class="font-semibold text-slate-800 text-right">{{ selectedUser.school || 'Belum ada sekolah' }}</span>
+          </div>
           <div class="flex justify-between py-1 border-b border-slate-200/60">
             <span class="text-slate-500 font-medium">Tanggal Pendaftaran:</span>
             <span class="font-medium text-slate-700">{{ selectedUser.date }}</span>
@@ -552,6 +563,7 @@ interface UserItem {
   name: string
   email: string
   role: 'Siswa' | 'Guru/Sekolah' | 'Admin'
+  school?: string
   date: string
   status: 'Aktif' | 'Nonaktif'
 }
@@ -583,6 +595,7 @@ const getInitialUserList = (): UserItem[] => {
             name: t.picName || 'Guru BK',
             email: t.email,
             role: 'Guru/Sekolah',
+            school: t.schoolName || '',
             date: 'Hari Ini',
             status: 'Aktif'
           })
@@ -600,6 +613,7 @@ const getInitialUserList = (): UserItem[] => {
             name: a.name || 'Pengguna Baru',
             email: a.email,
             role: a.role === 'Guru BK' ? 'Guru/Sekolah' : 'Siswa',
+            school: a.school || '',
             date: 'Hari Ini',
             status: 'Aktif'
           })
@@ -625,6 +639,7 @@ onMounted(async () => {
             name: t.picName || 'Guru BK',
             email: t.email,
             role: 'Guru/Sekolah',
+            school: t.schoolName || '',
             date: 'Hari Ini',
             status: 'Aktif'
           })
@@ -646,6 +661,7 @@ onMounted(async () => {
             name: a.name || 'Pengguna Baru',
             email: a.email,
             role: a.role === 'Guru BK' ? 'Guru/Sekolah' : 'Siswa',
+            school: a.school || '',
             date: 'Hari Ini',
             status: 'Aktif'
           })
@@ -664,6 +680,7 @@ onMounted(async () => {
           name: u.name,
           email: u.email,
           role: u.role === 'Admin' ? 'Admin' : u.role === 'Guru/Sekolah' ? 'Guru/Sekolah' : 'Siswa',
+          school: u.school || '',
           date: u.date || 'Hari Ini',
           status: u.status || 'Aktif',
         }))
@@ -679,6 +696,7 @@ onMounted(async () => {
                   name: t.picName || 'Guru BK',
                   email: t.email,
                   role: 'Guru/Sekolah',
+                  school: t.schoolName || '',
                   date: 'Hari Ini',
                   status: 'Aktif'
                 })
@@ -698,6 +716,7 @@ onMounted(async () => {
                   name: a.name || 'Pengguna Baru',
                   email: a.email,
                   role: a.role === 'Guru BK' ? 'Guru/Sekolah' : 'Siswa',
+                  school: a.school || '',
                   date: 'Hari Ini',
                   status: 'Aktif'
                 })
@@ -725,7 +744,12 @@ const filteredUsers = computed(() => {
   let list = [...users.value]
   if (searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase()
-    list = list.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+    list = list.filter(
+      u =>
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.school || '').toLowerCase().includes(q)
+    )
   }
   list.sort((a, b) => {
     return sortOrder.value === 'asc'

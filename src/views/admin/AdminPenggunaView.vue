@@ -285,12 +285,14 @@
             <input
               v-model="quickTeacherForm.classCode"
               required
+              maxlength="6"
               type="text"
-              placeholder="Contoh: SMAN1-BK atau PILOT01"
+              @input="quickTeacherForm.classCode = quickTeacherForm.classCode.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6)"
+              placeholder="Contoh: SMAN1B atau PLT001"
               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF] text-sm font-mono uppercase"
             />
             <span class="text-[11px] text-slate-400 mt-1 block">
-              Kode ini yang akan dibagikan ke siswa agar langsung terhubung dengan Guru BK sekolah ini.
+              Tepat 6 karakter huruf/angka (tanpa spasi) untuk dibagikan ke siswa.
             </span>
           </div>
 
@@ -885,13 +887,19 @@ Siswa dapat memasukkan Kode Kelas di atas saat registrasi atau di fitur gamifika
 }
 
 const submitQuickTeacher = async () => {
+  const cleanClassCode = quickTeacherForm.value.classCode.replace(/[^A-Za-z0-9]/g, '').toUpperCase()
   if (
     !quickTeacherForm.value.name.trim() ||
     !quickTeacherForm.value.email.trim() ||
     !quickTeacherForm.value.schoolName.trim() ||
-    !quickTeacherForm.value.classCode.trim()
+    !cleanClassCode
   ) {
     quickTeacherErrorMsg.value = 'Mohon lengkapi Nama Guru, Email, Nama Sekolah, dan Kode Kelas.'
+    return
+  }
+
+  if (cleanClassCode.length !== 6) {
+    quickTeacherErrorMsg.value = 'Kode kelas (token siswa) harus tepat 6 karakter huruf/angka.'
     return
   }
 

@@ -227,10 +227,13 @@
             <input
               v-model="newClass.code"
               required
+              maxlength="6"
               type="text"
+              @input="newClass.code = (newClass.code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6)"
               placeholder="Contoh: KLS007"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF]"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF] font-mono uppercase"
             />
+            <span class="text-[11px] text-slate-400 mt-1 block">Tepat 6 karakter huruf/angka</span>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -370,33 +373,20 @@
           />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Kode Akses Kelas
-            </label>
-            <input
-              v-model="editForm.code"
-              required
-              type="text"
-              @input="editForm.code = editForm.code.replace(/\s+/g, '').toUpperCase()"
-              placeholder="Contoh: UNY151"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF] font-mono uppercase font-bold text-blue-700 text-sm"
-            />
-            <span class="text-[11px] text-slate-400 mt-1 block">3-15 karakter (tanpa spasi)</span>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Jumlah Siswa
-            </label>
-            <input
-              v-model.number="editForm.studentsCount"
-              type="number"
-              min="0"
-              placeholder="30"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF] text-sm"
-            />
-          </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Kode Akses Kelas
+          </label>
+          <input
+            v-model="editForm.code"
+            required
+            maxlength="6"
+            type="text"
+            @input="editForm.code = editForm.code.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6)"
+            placeholder="Contoh: UNY151"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF] font-mono uppercase font-bold text-blue-700 text-sm"
+          />
+          <span class="text-[11px] text-slate-400 mt-1 block">Tepat 6 karakter huruf/angka (tanpa spasi)</span>
         </div>
       </form>
 
@@ -608,12 +598,13 @@ const newClass = ref<Partial<ClassItem>>({
 })
 
 const submitAddClass = () => {
-  if (!newClass.value.name || !newClass.value.school || !newClass.value.code) return
+  const cleanCode = (newClass.value.code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase()
+  if (!newClass.value.name || !newClass.value.school || cleanCode.length !== 6) return
   const created: ClassItem = {
-    id: newClass.value.code.toUpperCase().trim(),
+    id: cleanCode,
     name: newClass.value.name,
     school: newClass.value.school,
-    code: newClass.value.code.toUpperCase().trim(),
+    code: cleanCode,
     studentsCount: newClass.value.studentsCount || 30
   }
   classes.value.unshift(created)
@@ -683,15 +674,15 @@ const openEdit = (item: ClassItem) => {
 const submitEditClass = async () => {
   if (!classToEdit.value) return
   const cleanName = editForm.value.name.trim()
-  const cleanCode = editForm.value.code.replace(/\s+/g, '').toUpperCase()
+  const cleanCode = editForm.value.code.replace(/[^A-Za-z0-9]/g, '').toUpperCase()
 
   if (!cleanName || !cleanCode) {
     editErrorMsg.value = 'Nama kelas dan kode kelas tidak boleh kosong.'
     return
   }
 
-  if (cleanCode.length < 3) {
-    editErrorMsg.value = 'Kode kelas minimal 3 karakter.'
+  if (cleanCode.length !== 6) {
+    editErrorMsg.value = 'Kode kelas harus tepat 6 karakter.'
     return
   }
 

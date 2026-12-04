@@ -10,6 +10,8 @@ export interface RegisterPayload {
   email: string
   password?: string
   school?: string
+  phone?: string
+  gender?: string
 }
 
 export interface AuthResponse {

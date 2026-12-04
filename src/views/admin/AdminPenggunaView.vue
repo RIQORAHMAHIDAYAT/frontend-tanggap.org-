@@ -10,6 +10,10 @@
         </p>
       </header>
 
+      <div v-if="loadErrorMsg" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-700 font-medium">
+        {{ loadErrorMsg }}
+      </div>
+
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 max-w-2xl">
           <div class="relative flex-1">
@@ -62,7 +66,7 @@
           </button>
 
           <button
-            @click="isAddModalOpen = true"
+            @click="openAddUserModal"
             type="button"
             class="px-5 py-3 bg-[#1E40AF] hover:bg-blue-800 active:scale-95 text-white rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
           >
@@ -139,6 +143,7 @@
                       Detail
                     </button>
                     <button
+                      v-if="user.role !== 'Admin'"
                       @click="confirmDeleteUser(user)"
                       type="button"
                       class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 active:scale-95 font-bold text-xs transition-all cursor-pointer"
@@ -347,6 +352,9 @@
       @close="isAddModalOpen = false"
     >
       <form @submit.prevent="submitAddUser" class="space-y-4">
+        <div v-if="addUserErrorMsg" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">
+          {{ addUserErrorMsg }}
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
             Nama Lengkap
@@ -382,7 +390,6 @@
             >
               <option value="Siswa">Siswa</option>
               <option value="Guru/Sekolah">Guru/Sekolah</option>
-              <option value="Admin">Admin</option>
             </select>
           </div>
           <div>
@@ -398,6 +405,43 @@
             </select>
           </div>
         </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              No. Telepon
+            </label>
+            <input
+              v-model="newUser.phone"
+              type="tel"
+              placeholder="Contoh: 081234567890"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF]"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Jenis Kelamin
+            </label>
+            <select
+              v-model="newUser.gender"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF]"
+            >
+              <option value="">Pilih Jenis Kelamin</option>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Asal Sekolah (Opsional)
+          </label>
+          <input
+            v-model="newUser.school"
+            type="text"
+            placeholder="Contoh: SMAN 1 Yogyakarta"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF]"
+          />
+        </div>
       </form>
 
       <template #footer>
@@ -411,9 +455,11 @@
         <button
           @click="submitAddUser"
           type="button"
-          class="px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-blue-800 text-white font-bold text-sm cursor-pointer transition-colors shadow-sm"
+          :disabled="isSubmittingUser"
+          class="px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm cursor-pointer transition-colors shadow-sm"
         >
-          Simpan Pengguna
+          <span v-if="isSubmittingUser">Menyimpan...</span>
+          <span v-else>Simpan Pengguna</span>
         </button>
       </template>
     </AdminModal>
@@ -441,6 +487,14 @@
             <span class="text-slate-500 font-medium shrink-0">Asal Sekolah:</span>
             <span class="font-semibold text-slate-800 text-right">{{ selectedUser.school || 'Belum ada sekolah' }}</span>
           </div>
+          <div class="flex justify-between py-1 border-b border-slate-200/60 gap-4">
+            <span class="text-slate-500 font-medium shrink-0">No. Telepon:</span>
+            <span class="font-medium text-slate-800 text-right">{{ selectedUser.phone || '-' }}</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-200/60 gap-4">
+            <span class="text-slate-500 font-medium shrink-0">Jenis Kelamin:</span>
+            <span class="font-medium text-slate-800 text-right">{{ selectedUser.gender || '-' }}</span>
+          </div>
           <div class="flex justify-between py-1 border-b border-slate-200/60">
             <span class="text-slate-500 font-medium">Tanggal Pendaftaran:</span>
             <span class="font-medium text-slate-700">{{ selectedUser.date }}</span>
@@ -456,48 +510,59 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-            Ubah Role Pengguna (Akses Admin)
-          </label>
-          <div class="grid grid-cols-3 gap-2">
-            <button
-              v-for="r in (['Siswa', 'Guru/Sekolah', 'Admin'] as const)"
-              :key="r"
-              @click="changeUserRole(r)"
-              type="button"
-              class="py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer"
-              :class="selectedUser.role === r ? 'bg-[#1E40AF] text-white border-[#1E40AF]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
-            >
-              {{ r }}
-            </button>
-          </div>
+        <div v-if="actionErrorMsg" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">
+          {{ actionErrorMsg }}
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-            Ubah Status Akun
-          </label>
-          <div class="flex gap-2">
+        <template v-if="selectedUser.role !== 'Admin'">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+              Ubah Role Pengguna
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                v-for="r in (['Siswa', 'Guru/Sekolah'] as const)"
+                :key="r"
+                @click="changeUserRole(r)"
+                type="button"
+                :disabled="isActionPending"
+                class="py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                :class="selectedUser.role === r ? 'bg-[#1E40AF] text-white border-[#1E40AF]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
+              >
+                {{ r }}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+              Ubah Status Akun
+            </label>
+            <div class="flex gap-2">
+              <button
+                @click="toggleUserStatus"
+                type="button"
+                :disabled="isActionPending"
+                class="py-2 px-4 rounded-xl text-xs font-bold border transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                :class="selectedUser.status === 'Aktif' ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'"
+              >
+                {{ selectedUser.status === 'Aktif' ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex justify-end">
             <button
-              @click="toggleUserStatus"
+              @click="confirmDeleteUser(selectedUser)"
               type="button"
-              class="py-2 px-4 rounded-xl text-xs font-bold border transition-all cursor-pointer"
-              :class="selectedUser.status === 'Aktif' ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'"
+              class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs sm:text-sm transition-all border border-red-200 cursor-pointer"
             >
-              {{ selectedUser.status === 'Aktif' ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}
+              Hapus Pengguna Ini
             </button>
           </div>
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex justify-end">
-          <button
-            @click="confirmDeleteUser(selectedUser)"
-            type="button"
-            class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs sm:text-sm transition-all border border-red-200 cursor-pointer"
-          >
-            Hapus Pengguna Ini
-          </button>
+        </template>
+        <div v-else class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-600 font-medium">
+          Akun Administrator utama tidak dapat diubah role-nya, dinonaktifkan, atau dihapus.
         </div>
       </div>
 
@@ -527,6 +592,9 @@
         <p class="text-slate-600 text-sm text-center leading-relaxed">
           Apakah Anda yakin ingin menghapus akun <strong>{{ userToDelete.name }}</strong> ({{ userToDelete.email }})? Data pengguna ini akan dihapus secara permanen dari sistem dan database MySQL.
         </p>
+        <div v-if="deleteErrorMsg" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold text-left">
+          {{ deleteErrorMsg }}
+        </div>
       </div>
 
       <template #footer>
@@ -566,16 +634,43 @@ interface UserItem {
   email: string
   role: 'Siswa' | 'Guru/Sekolah' | 'Admin'
   school?: string
+  phone?: string
+  gender?: string
   date: string
   status: 'Aktif' | 'Nonaktif'
+  /** true = data berasal dari API/database, false = data lokal/mock */
+  isPersisted?: boolean
 }
+
+const USERS_CACHE_KEY = 'tanggap_admin_users_cache_v2'
+const LEGACY_USERS_CACHE_KEY = 'tanggap_admin_users_cache'
 
 const searchQuery = ref('')
 const sortOrder = ref<'asc' | 'desc'>('asc')
+const loadErrorMsg = ref('')
+
+const mapApiUser = (u: any): UserItem => ({
+  id: u.id,
+  name: u.name,
+  email: u.email,
+  role: u.role === 'Admin' ? 'Admin' : u.role === 'Guru/Sekolah' ? 'Guru/Sekolah' : 'Siswa',
+  school: u.school || '',
+  phone: u.phone || '',
+  gender: u.gender || '',
+  date: u.date || 'Hari Ini',
+  status: u.status || 'Aktif',
+  isPersisted: true,
+})
 
 const getInitialUserList = (): UserItem[] => {
+  // Di production, daftar pengguna hanya boleh berasal dari API.
+  // Cache lokal tidak dipakai agar tidak menampilkan user yang sudah tidak ada di database.
+  if (!isMockMode()) {
+    return []
+  }
+
   try {
-    const rawCache = localStorage.getItem('tanggap_admin_users_cache')
+    const rawCache = localStorage.getItem(USERS_CACHE_KEY)
     if (rawCache) {
       const parsed = JSON.parse(rawCache)
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -599,7 +694,8 @@ const getInitialUserList = (): UserItem[] => {
             role: 'Guru/Sekolah',
             school: t.schoolName || '',
             date: 'Hari Ini',
-            status: 'Aktif'
+            status: 'Aktif',
+            isPersisted: false
           })
         }
       }
@@ -617,7 +713,8 @@ const getInitialUserList = (): UserItem[] => {
             role: a.role === 'Guru BK' ? 'Guru/Sekolah' : 'Siswa',
             school: a.school || '',
             date: 'Hari Ini',
-            status: 'Aktif'
+            status: 'Aktif',
+            isPersisted: false
           })
         }
       }
@@ -629,112 +726,77 @@ const getInitialUserList = (): UserItem[] => {
 
 const users = ref<UserItem[]>(getInitialUserList())
 
-onMounted(async () => {
+const saveUsersCache = () => {
   try {
-    const rawApproved = localStorage.getItem('tanggap_approved_teacher_emails')
-    if (rawApproved) {
-      const approved = JSON.parse(rawApproved)
-      for (const t of approved) {
-        if (!users.value.some(u => u.email.toLowerCase() === t.email.toLowerCase())) {
-          users.value.unshift({
-            id: t.id || 'guru-' + Date.now(),
-            name: t.picName || 'Guru BK',
-            email: t.email,
-            role: 'Guru/Sekolah',
-            school: t.schoolName || '',
-            date: 'Hari Ini',
-            status: 'Aktif'
-          })
+    localStorage.setItem(USERS_CACHE_KEY, JSON.stringify(users.value))
+  } catch {}
+}
+
+onMounted(async () => {
+  // Bersihkan cache lama yang mungkin berisi data/ID palsu dari versi sebelumnya.
+  try {
+    localStorage.removeItem(LEGACY_USERS_CACHE_KEY)
+  } catch {}
+
+  if (isMockMode()) {
+    try {
+      const rawApproved = localStorage.getItem('tanggap_approved_teacher_emails')
+      if (rawApproved) {
+        const approved = JSON.parse(rawApproved)
+        for (const t of approved) {
+          if (!users.value.some(u => u.email.toLowerCase() === t.email.toLowerCase())) {
+            users.value.unshift({
+              id: t.id || 'guru-' + Date.now(),
+              name: t.picName || 'Guru BK',
+              email: t.email,
+              role: 'Guru/Sekolah',
+              school: t.schoolName || '',
+              date: 'Hari Ini',
+              status: 'Aktif',
+              isPersisted: false
+            })
+          }
         }
       }
+    } catch (e) {
+      console.warn('Error reading approved teachers:', e)
     }
-  } catch (e) {
-    console.warn('Error reading approved teachers:', e)
+
+    try {
+      const rawAccounts = localStorage.getItem('tanggap_user_accounts')
+      if (rawAccounts) {
+        const accs = JSON.parse(rawAccounts)
+        for (const a of accs) {
+          if (!users.value.some(u => u.email.toLowerCase() === a.email.toLowerCase())) {
+            users.value.unshift({
+              id: 'user-' + Date.now(),
+              name: a.name || 'Pengguna Baru',
+              email: a.email,
+              role: a.role === 'Guru BK' ? 'Guru/Sekolah' : 'Siswa',
+              school: a.school || '',
+              date: 'Hari Ini',
+              status: 'Aktif',
+              isPersisted: false
+            })
+          }
+        }
+      }
+    } catch {}
+
+    saveUsersCache()
+    return
   }
 
   try {
-    const rawAccounts = localStorage.getItem('tanggap_user_accounts')
-    if (rawAccounts) {
-      const accs = JSON.parse(rawAccounts)
-      for (const a of accs) {
-        if (!users.value.some(u => u.email.toLowerCase() === a.email.toLowerCase())) {
-          users.value.unshift({
-            id: 'user-' + Date.now(),
-            name: a.name || 'Pengguna Baru',
-            email: a.email,
-            role: a.role === 'Guru BK' ? 'Guru/Sekolah' : 'Siswa',
-            school: a.school || '',
-            date: 'Hari Ini',
-            status: 'Aktif'
-          })
-        }
-      }
-    }
-  } catch {}
-
-  if (!isMockMode()) {
-    try {
-      const res = await api.get<{ success?: boolean; data?: any[] }>('users')
-      const apiUsers = res?.data || (Array.isArray(res) ? res : [])
-      if (Array.isArray(apiUsers) && apiUsers.length > 0) {
-        const mappedUsers: UserItem[] = apiUsers.map((u: any) => ({
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          role: u.role === 'Admin' ? 'Admin' : u.role === 'Guru/Sekolah' ? 'Guru/Sekolah' : 'Siswa',
-          school: u.school || '',
-          date: u.date || 'Hari Ini',
-          status: u.status || 'Aktif',
-        }))
-
-        try {
-          const rawApproved = localStorage.getItem('tanggap_approved_teacher_emails')
-          if (rawApproved) {
-            const approvedList = JSON.parse(rawApproved)
-            for (const t of approvedList) {
-              if (t.email && !mappedUsers.some(m => m.email.toLowerCase() === t.email.toLowerCase())) {
-                mappedUsers.unshift({
-                  id: 'approved-' + (t.id || Date.now()),
-                  name: t.picName || 'Guru BK',
-                  email: t.email,
-                  role: 'Guru/Sekolah',
-                  school: t.schoolName || '',
-                  date: 'Hari Ini',
-                  status: 'Aktif'
-                })
-              }
-            }
-          }
-        } catch {}
-
-        try {
-          const rawAccounts = localStorage.getItem('tanggap_user_accounts')
-          if (rawAccounts) {
-            const accs = JSON.parse(rawAccounts)
-            for (const a of accs) {
-              if (a.email && !mappedUsers.some(m => m.email.toLowerCase() === a.email.toLowerCase())) {
-                mappedUsers.unshift({
-                  id: 'local-' + Date.now(),
-                  name: a.name || 'Pengguna Baru',
-                  email: a.email,
-                  role: a.role === 'Guru BK' ? 'Guru/Sekolah' : 'Siswa',
-                  school: a.school || '',
-                  date: 'Hari Ini',
-                  status: 'Aktif'
-                })
-              }
-            }
-          }
-        } catch {}
-
-        users.value = mappedUsers
-        try {
-          localStorage.setItem('tanggap_admin_users_cache', JSON.stringify(mappedUsers))
-        } catch {}
-      }
-    } catch (err) {
-      console.warn('API users fetch fallback:', err)
-    }
+    const res = await api.get<{ success?: boolean; data?: any[] }>('users')
+    const apiUsers = res?.data || (Array.isArray(res) ? res : [])
+    users.value = Array.isArray(apiUsers) ? apiUsers.map(mapApiUser) : []
+    saveUsersCache()
+  } catch (err) {
+    loadErrorMsg.value =
+      err instanceof Error
+        ? `Gagal memuat daftar pengguna dari server: ${err.message}`
+        : 'Gagal memuat daftar pengguna dari server.'
   }
 })
 
@@ -766,51 +828,149 @@ const newUser = ref<Partial<UserItem>>({
   name: '',
   email: '',
   role: 'Siswa',
-  status: 'Aktif'
+  status: 'Aktif',
+  phone: '',
+  gender: '',
+  school: ''
 })
+const addUserErrorMsg = ref('')
+const isSubmittingUser = ref(false)
 
-const submitAddUser = () => {
-  if (!newUser.value.name || !newUser.value.email) return
-  users.value.unshift({
-    id: Date.now(),
-    name: newUser.value.name,
-    email: newUser.value.email,
-    role: (newUser.value.role as any) || 'Siswa',
-    date: 'Hari Ini',
-    status: (newUser.value.status as any) || 'Aktif'
-  })
-  isAddModalOpen.value = false
+const resetNewUserForm = () => {
   newUser.value = {
     name: '',
     email: '',
     role: 'Siswa',
-    status: 'Aktif'
+    status: 'Aktif',
+    phone: '',
+    gender: '',
+    school: ''
+  }
+}
+
+const openAddUserModal = () => {
+  addUserErrorMsg.value = ''
+  resetNewUserForm()
+  isAddModalOpen.value = true
+}
+
+const getErrorMessage = (err: unknown, fallback: string): string => {
+  return err instanceof Error && err.message ? err.message : fallback
+}
+
+const submitAddUser = async () => {
+  addUserErrorMsg.value = ''
+
+  if (!newUser.value.name?.trim() || !newUser.value.email?.trim()) {
+    addUserErrorMsg.value = 'Nama lengkap dan alamat email wajib diisi.'
+    return
+  }
+
+  const payload = {
+    name: newUser.value.name.trim(),
+    email: newUser.value.email.trim().toLowerCase(),
+    role: newUser.value.role === 'Guru/Sekolah' ? 'Guru/Sekolah' : 'Siswa',
+    status: newUser.value.status === 'Nonaktif' ? 'Nonaktif' : 'Aktif',
+    phone: newUser.value.phone?.trim() || undefined,
+    gender: newUser.value.gender?.trim() || undefined,
+    school: newUser.value.school?.trim() || undefined
+  }
+
+  isSubmittingUser.value = true
+
+  try {
+    if (isMockMode()) {
+      users.value.unshift({
+        id: 'local-' + Date.now(),
+        name: payload.name,
+        email: payload.email,
+        role: payload.role as 'Siswa' | 'Guru/Sekolah',
+        school: payload.school || '',
+        phone: payload.phone || '',
+        gender: payload.gender || '',
+        date: 'Hari Ini',
+        status: payload.status as 'Aktif' | 'Nonaktif',
+        isPersisted: false
+      })
+    } else {
+      const res = await api.post<{ success?: boolean; data?: any }>('users', payload)
+
+      if (!res?.data?.id) {
+        throw new Error('Server tidak mengembalikan data pengguna yang tersimpan.')
+      }
+
+      users.value.unshift(mapApiUser(res.data))
+    }
+
+    saveUsersCache()
+    isAddModalOpen.value = false
+    resetNewUserForm()
+  } catch (err) {
+    // Modal tetap terbuka dan daftar tidak berubah jika penyimpanan gagal.
+    addUserErrorMsg.value = getErrorMessage(err, 'Gagal menambahkan pengguna. Silakan coba lagi.')
+  } finally {
+    isSubmittingUser.value = false
   }
 }
 
 const isDetailModalOpen = ref(false)
 const selectedUser = ref<UserItem | null>(null)
+const actionErrorMsg = ref('')
+const isActionPending = ref(false)
 
 const openDetail = (user: UserItem) => {
+  actionErrorMsg.value = ''
   selectedUser.value = user
   isDetailModalOpen.value = true
 }
 
-const toggleUserStatus = () => {
-  if (selectedUser.value) {
-    selectedUser.value.status = selectedUser.value.status === 'Aktif' ? 'Nonaktif' : 'Aktif'
+const toggleUserStatus = async () => {
+  const user = selectedUser.value
+  if (!user || user.role === 'Admin') return
+
+  const nextStatus: 'Aktif' | 'Nonaktif' = user.status === 'Aktif' ? 'Nonaktif' : 'Aktif'
+  actionErrorMsg.value = ''
+  isActionPending.value = true
+
+  try {
+    if (!isMockMode() && user.isPersisted === true) {
+      await api.patch(`users/${user.id}/status`, { status: nextStatus })
+    }
+
+    user.status = nextStatus
+    saveUsersCache()
+  } catch (err) {
+    actionErrorMsg.value = getErrorMessage(err, 'Gagal mengubah status pengguna. Data tidak diubah.')
+  } finally {
+    isActionPending.value = false
   }
 }
 
-const changeUserRole = (newRole: 'Siswa' | 'Guru/Sekolah' | 'Admin') => {
-  if (selectedUser.value) {
-    selectedUser.value.role = newRole
+const changeUserRole = async (newRole: 'Siswa' | 'Guru/Sekolah') => {
+  const user = selectedUser.value
+  if (!user || user.role === 'Admin') return
+
+  actionErrorMsg.value = ''
+  isActionPending.value = true
+
+  try {
+    if (!isMockMode() && user.isPersisted === true) {
+      await api.put(`users/${user.id}`, { role: newRole })
+    }
+
+    user.role = newRole
+    saveUsersCache()
+  } catch (err) {
+    actionErrorMsg.value = getErrorMessage(err, 'Gagal mengubah role pengguna. Data tidak diubah.')
+  } finally {
+    isActionPending.value = false
   }
 }
 
 const isDeleteModalOpen = ref(false)
 const userToDelete = ref<UserItem | null>(null)
 const isDeleting = ref(false)
+const deleteErrorMsg = ref('')
 
 const isQuickTeacherModalOpen = ref(false)
 const isQuickTeacherSubmitting = ref(false)
@@ -917,13 +1077,17 @@ const submitQuickTeacher = async () => {
     }
 
     let responseData: any = null
+    const fromServer = !isMockMode()
 
-    if (!isMockMode()) {
+    if (fromServer) {
       const res = await api.post<{ success: boolean; message: string; data: any }>('admin/quick-provision-teacher', payload)
-      if (res && res.data) {
-        responseData = res.data
-        quickTeacherSuccessMsg.value = res.message || 'Akun Guru dan Kode Kelas berhasil disiapkan!'
+
+      if (!res?.data?.user?.id) {
+        throw new Error('Server tidak mengembalikan data akun guru yang tersimpan.')
       }
+
+      responseData = res.data
+      quickTeacherSuccessMsg.value = res.message || 'Akun Guru dan Kode Kelas berhasil disiapkan!'
     }
 
     if (!responseData) {
@@ -959,22 +1123,24 @@ const submitQuickTeacher = async () => {
         ...users.value[existingIndex],
         name: payload.name,
         role: 'Guru/Sekolah',
-        status: 'Aktif'
+        status: 'Aktif',
+        isPersisted: fromServer
       }
     } else {
       users.value.unshift({
-        id: responseData.user.id || Date.now(),
+        id: responseData.user.id,
         name: payload.name,
         email: payload.email,
         role: 'Guru/Sekolah',
         date: 'Hari Ini',
-        status: 'Aktif'
+        status: 'Aktif',
+        isPersisted: fromServer
       })
     }
 
-    try {
-      localStorage.setItem('tanggap_admin_users_cache', JSON.stringify(users.value))
+    saveUsersCache()
 
+    try {
       const rawApproved = localStorage.getItem('tanggap_approved_teacher_emails')
       const approvedList = rawApproved ? JSON.parse(rawApproved) : []
       if (!approvedList.some((t: any) => t.email.toLowerCase() === payload.email.toLowerCase())) {
@@ -997,41 +1163,46 @@ const submitQuickTeacher = async () => {
 }
 
 const confirmDeleteUser = (user: UserItem) => {
+  deleteErrorMsg.value = ''
   userToDelete.value = user
   isDeleteModalOpen.value = true
 }
 
 const executeDeleteUser = async () => {
-  if (!userToDelete.value) return
-  const targetId = userToDelete.value.id
+  const target = userToDelete.value
+  if (!target) return
+
+  const targetId = target.id
+  const targetEmail = target.email
+  deleteErrorMsg.value = ''
   isDeleting.value = true
 
   try {
-    if (!isMockMode()) {
+    if (!isMockMode() && target.isPersisted === true) {
       await api.delete(`users/${targetId}`)
     }
-  } catch (err) {
-    console.warn('API delete user failed, deleting locally:', err)
-  }
 
-  users.value = users.value.filter(u => String(u.id) !== String(targetId))
-  try {
-    localStorage.setItem('tanggap_admin_users_cache', JSON.stringify(users.value))
-  } catch {}
+    users.value = users.value.filter(u => String(u.id) !== String(targetId))
+    saveUsersCache()
 
-  try {
-    const raw = localStorage.getItem('tanggap_user_accounts')
-    if (raw) {
-      const list = JSON.parse(raw)
-      const updated = list.filter((u: any) => u.email !== userToDelete.value?.email)
-      localStorage.setItem('tanggap_user_accounts', JSON.stringify(updated))
+    try {
+      const raw = localStorage.getItem('tanggap_user_accounts')
+      if (raw) {
+        const list = JSON.parse(raw)
+        const updated = list.filter((u: any) => u.email !== targetEmail)
+        localStorage.setItem('tanggap_user_accounts', JSON.stringify(updated))
+      }
+    } catch {}
+
+    isDeleteModalOpen.value = false
+    if (selectedUser.value && String(selectedUser.value.id) === String(targetId)) {
+      isDetailModalOpen.value = false
     }
-  } catch {}
-
-  isDeleting.value = false
-  isDeleteModalOpen.value = false
-  if (selectedUser.value && String(selectedUser.value.id) === String(targetId)) {
-    isDetailModalOpen.value = false
+  } catch (err) {
+    // Baris tetap ada jika server menolak/gagal menghapus.
+    deleteErrorMsg.value = getErrorMessage(err, 'Gagal menghapus pengguna. Data tidak dihapus.')
+  } finally {
+    isDeleting.value = false
   }
 }
 </script>

@@ -218,6 +218,7 @@ const handleRegister = async () => {
       name: fullName.value,
       email: emailClean,
       password: password.value,
+      phone: phone.value.trim() || undefined,
     })
     isModalOpen.value = true
   } catch (err: unknown) {

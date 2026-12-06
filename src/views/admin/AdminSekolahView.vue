@@ -269,6 +269,17 @@
             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF]"
           />
         </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Alamat Email Sekolah
+          </label>
+          <input
+            v-model="newSchool.email"
+            type="email"
+            placeholder="Contoh: info@sman1.sch.id"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF]"
+          />
+        </div>
       </form>
 
       <template #footer>
@@ -312,6 +323,10 @@
           <div class="flex justify-between py-1 border-b border-slate-200/60">
             <span class="text-slate-500 font-medium">PIC Sekolah:</span>
             <span class="font-bold text-slate-900">{{ selectedSchool.pic }}</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-200/60 gap-4">
+            <span class="text-slate-500 font-medium shrink-0">Alamat Email:</span>
+            <span class="font-medium text-blue-600 text-right break-all">{{ selectedSchool.email || '-' }}</span>
           </div>
           <div class="flex justify-between py-1">
             <span class="text-slate-500 font-medium">Status Kerjasama:</span>
@@ -424,6 +439,18 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Alamat Email Sekolah
+          </label>
+          <input
+            v-model="editForm.email"
+            type="email"
+            placeholder="Contoh: info@sman1.sch.id"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E40AF] text-sm"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
             Alamat Sekolah
           </label>
           <textarea
@@ -514,6 +541,7 @@ interface SchoolItem {
   akreditasi: string
   alamat: string
   pic: string
+  email?: string
   status: 'Menunggu ditinjau' | 'Disetujui' | 'Ditolak'
 }
 
@@ -541,7 +569,12 @@ const filteredSchools = computed(() => {
   let list = [...schools.value]
   if (searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase()
-    list = list.filter(s => s.name.toLowerCase().includes(q) || s.pic.toLowerCase().includes(q))
+    list = list.filter(
+      s =>
+        s.name.toLowerCase().includes(q) ||
+        s.pic.toLowerCase().includes(q) ||
+        (s.email || '').toLowerCase().includes(q)
+    )
   }
   list.sort((a, b) => {
     return sortOrder.value === 'asc'
@@ -557,6 +590,7 @@ const newSchool = ref<Partial<SchoolItem>>({
   akreditasi: 'A',
   alamat: '',
   pic: '',
+  email: '',
   status: 'Disetujui'
 })
 
@@ -568,6 +602,7 @@ const submitAddSchool = () => {
     akreditasi: newSchool.value.akreditasi || 'A',
     alamat: newSchool.value.alamat,
     pic: newSchool.value.pic,
+    email: newSchool.value.email?.trim() || '',
     status: (newSchool.value.status as any) || 'Disetujui'
   })
   isAddModalOpen.value = false
@@ -576,6 +611,7 @@ const submitAddSchool = () => {
     akreditasi: 'A',
     alamat: '',
     pic: '',
+    email: '',
     status: 'Disetujui'
   }
 }
@@ -593,6 +629,7 @@ onMounted(async () => {
         akreditasi: item.akreditasi || item.type || 'A',
         alamat: item.city ? `${item.city}, ${item.province || 'Indonesia'}` : (item.address || 'Jl. Pendidikan'),
         pic: item.pic || item.contactName || 'Kepala Sekolah',
+        email: item.email || '',
         status: item.status === 'Partner Aktif' || item.status === 'Terdaftar' ? 'Disetujui' : (item.status || 'Disetujui')
       }))
       try {
@@ -624,6 +661,7 @@ const editForm = ref({
   akreditasi: 'A',
   alamat: '',
   pic: '',
+  email: '',
   status: 'Disetujui' as 'Menunggu ditinjau' | 'Disetujui' | 'Ditolak'
 })
 
@@ -635,6 +673,7 @@ const openEdit = (item: SchoolItem) => {
     akreditasi: item.akreditasi || 'A',
     alamat: item.alamat || '',
     pic: item.pic || '',
+    email: item.email || '',
     status: item.status || 'Disetujui'
   }
   isDetailModalOpen.value = false
@@ -646,6 +685,7 @@ const submitEditSchool = async () => {
   const cleanName = editForm.value.name.trim()
   const cleanAlamat = editForm.value.alamat.trim()
   const cleanPic = editForm.value.pic.trim()
+  const cleanEmail = editForm.value.email.trim()
 
   if (!cleanName || !cleanAlamat || !cleanPic) {
     editErrorMsg.value = 'Nama sekolah, alamat, dan PIC wajib diisi.'
@@ -664,6 +704,7 @@ const submitEditSchool = async () => {
         akreditasi: editForm.value.akreditasi,
         alamat: cleanAlamat,
         pic: cleanPic,
+        email: cleanEmail || null,
         status: editForm.value.status
       })
     }
@@ -685,6 +726,7 @@ const submitEditSchool = async () => {
       akreditasi: editForm.value.akreditasi,
       alamat: cleanAlamat,
       pic: cleanPic,
+      email: cleanEmail,
       status: editForm.value.status
     }
   }

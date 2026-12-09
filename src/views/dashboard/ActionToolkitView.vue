@@ -82,8 +82,26 @@
         </button>
       </div>
 
+      <!-- Loading Skeleton -->
+      <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div
+          v-for="n in 3"
+          :key="n"
+          class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-xs animate-pulse"
+        >
+          <div class="w-full h-72 sm:h-80 rounded-2xl bg-slate-100 mb-5"></div>
+          <div class="h-6 bg-slate-100 rounded-lg w-3/4 mb-3"></div>
+          <div class="h-4 bg-slate-100 rounded-lg w-full mb-2"></div>
+          <div class="h-4 bg-slate-100 rounded-lg w-2/3 mb-6"></div>
+          <div class="flex items-center justify-between pt-2">
+            <div class="h-5 bg-slate-100 rounded-lg w-24"></div>
+            <div class="w-9 h-9 rounded-full bg-slate-100"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Card Grid (Matching Action_Toolkit.png) -->
-      <div v-if="filteredItems.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <div v-else-if="filteredItems.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
         <article
           v-for="item in filteredItems"
           :key="item.id"
@@ -377,7 +395,8 @@ const defaultItems: ToolkitItem[] = [
   }
 ]
 
-const items = ref<ToolkitItem[]>(defaultItems)
+const items = ref<ToolkitItem[]>(isMockMode() ? defaultItems : [])
+const isLoading = ref(!isMockMode())
 
 const categoryList = computed(() => {
   const base = ['Semua Konten', 'Bimbingan dan Konseling', 'Mediasi Mandiri']
@@ -390,11 +409,15 @@ const categoryList = computed(() => {
 const fallbackImages = [toolkit1Img, toolkit2Img, toolkit3Img]
 
 const fetchToolkits = async () => {
-  if (isMockMode()) return
+  if (isMockMode()) {
+    isLoading.value = false
+    return
+  }
+  isLoading.value = true
   try {
     const res = await api.get<{ success?: boolean; data?: any[] }>('content/toolkits')
     const list = res?.data
-    if (Array.isArray(list) && list.length > 0) {
+    if (Array.isArray(list)) {
       items.value = list.map((t: any, idx: number) => {
         const resolvedImg = resolveApiAssetUrl(t.imageUrl || t.image)
         const resolvedPdf = resolveApiAssetUrl(t.downloadUrl || t.download_url)
@@ -418,6 +441,9 @@ const fetchToolkits = async () => {
     }
   } catch (err) {
     console.warn('ActionToolkit fetch fallback:', err)
+    items.value = defaultItems
+  } finally {
+    isLoading.value = false
   }
 }
 

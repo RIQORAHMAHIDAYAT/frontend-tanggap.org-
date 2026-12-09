@@ -303,6 +303,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import DashboardLayout from '../../components/layouts/DashboardLayout.vue'
+import { api, isMockMode, resolveApiAssetUrl } from '../../services/api'
 
 // Assets (Action Toolkit illustrations)
 import toolkit1Img from '../../assets/dashboard/action_toolkit_1.png'
@@ -311,9 +312,9 @@ import toolkit3Img from '../../assets/dashboard/action_toolkit_3.png'
 import iconUrutan from '../../assets/icon_urutan.png'
 
 interface ToolkitItem {
-  id: string
+  id: string | number
   title: string
-  category: 'Bimbingan dan Konseling' | 'Mediasi Mandiri'
+  category: string
   description: string
   longDescription?: string
   image: string
@@ -323,6 +324,7 @@ interface ToolkitItem {
   fileSize: string
   targetUser: string
   downloadUrl?: string
+  hasPdf?: boolean
 }
 
 // Search and Filter State
@@ -333,14 +335,7 @@ const selectedItem = ref<ToolkitItem | null>(null)
 const toastMessage = ref<string | null>(null)
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 
-const categoryList = [
-  'Semua Konten',
-  'Bimbingan dan Konseling',
-  'Mediasi Mandiri'
-]
-
-// Data Galeri Action Toolkit
-const items: ToolkitItem[] = [
+const defaultItems: ToolkitItem[] = [
   {
     id: 'toolkit-1',
     title: 'Mediasi Mandiri',
@@ -356,9 +351,9 @@ const items: ToolkitItem[] = [
   },
   {
     id: 'toolkit-2',
-    title: 'Mediasi Mandiri',
+    title: 'Bimbingan Konseling Emosi',
     category: 'Bimbingan dan Konseling',
-    description: 'Perangkat bantu untuk mendukung proses mediasi dan penyelesaian konflik secara mandiri.',
+    description: 'Perangkat bantu untuk mendukung proses mediasi dan penyelesaian konflik dalam sesi konseling.',
     longDescription: 'Instrumen reflektif terstruktur untuk mengenali pemicu amarah dan menstabilkan diri saat emosi memuncak dalam sesi bimbingan konseling.',
     image: toolkit2Img,
     tags: ['BK', 'Krisis Emosi', 'Refleksi Diri'],
@@ -369,9 +364,9 @@ const items: ToolkitItem[] = [
   },
   {
     id: 'toolkit-3',
-    title: 'Mediasi Mandiri',
+    title: 'Template Dialog Konselor Sebaya',
     category: 'Mediasi Mandiri',
-    description: 'Perangkat bantu untuk mendukung proses mediasi dan penyelesaian konflik secara mandiri.',
+    description: 'Template alur dialog mediasi 5 tahap bagi konselor sebaya atau pengurus OSIS.',
     longDescription: 'Template alur dialog mediasi 5 tahap bagi konselor sebaya atau pengurus OSIS.',
     image: toolkit3Img,
     tags: ['Konselor Sebaya', 'OSIS', 'Template Mediasi'],
@@ -382,9 +377,53 @@ const items: ToolkitItem[] = [
   }
 ]
 
+const items = ref<ToolkitItem[]>(defaultItems)
+
+const categoryList = computed(() => {
+  const base = ['Semua Konten', 'Bimbingan dan Konseling', 'Mediasi Mandiri']
+  const extras = items.value
+    .map(i => i.category)
+    .filter(c => c && !base.includes(c))
+  return [...base, ...Array.from(new Set(extras))]
+})
+
+const fallbackImages = [toolkit1Img, toolkit2Img, toolkit3Img]
+
+const fetchToolkits = async () => {
+  if (isMockMode()) return
+  try {
+    const res = await api.get<{ success?: boolean; data?: any[] }>('content/toolkits')
+    const list = res?.data
+    if (Array.isArray(list) && list.length > 0) {
+      items.value = list.map((t: any, idx: number) => {
+        const resolvedImg = resolveApiAssetUrl(t.imageUrl || t.image)
+        const resolvedPdf = resolveApiAssetUrl(t.downloadUrl || t.download_url)
+        const useLocalFallback = !resolvedImg || (t.image || '').startsWith('/src/')
+        return {
+          id: t.id,
+          title: t.title || 'Action Toolkit',
+          category: t.category || 'Mediasi Mandiri',
+          description: t.description || '',
+          longDescription: t.longDescription || t.long_description || t.description || '',
+          image: useLocalFallback ? fallbackImages[idx % fallbackImages.length] : resolvedImg,
+          tags: Array.isArray(t.tags) && t.tags.length > 0 ? t.tags : [t.category || 'Toolkit'],
+          format: t.format || 'PDF Siap Cetak (A4)',
+          pages: t.pages || '-',
+          fileSize: t.fileSize || t.file_size || '-',
+          targetUser: t.targetUser || t.target_user || 'Siswa SMA & Guru BK',
+          downloadUrl: resolvedPdf || undefined,
+          hasPdf: Boolean(t.hasPdf && resolvedPdf),
+        }
+      })
+    }
+  } catch (err) {
+    console.warn('ActionToolkit fetch fallback:', err)
+  }
+}
+
 // Filtered and Sorted Items
 const filteredItems = computed(() => {
-  let result = [...items]
+  let result = [...items.value]
 
   // Filter category
   if (activeCategory.value !== 'Semua Konten') {
@@ -422,18 +461,38 @@ const resetFilters = () => {
 
 const openDetail = (item: ToolkitItem) => {
   selectedItem.value = item
+  if (!isMockMode() && typeof item.id === 'number') {
+    api.get(`content/toolkits/${item.id}`).catch(() => {})
+  }
 }
 
 const closeDetail = () => {
   selectedItem.value = null
 }
 
-const downloadItem = (item: ToolkitItem) => {
+const showToast = (msg: string) => {
   if (toastTimer) clearTimeout(toastTimer)
-  toastMessage.value = `Toolkit "${item.title}" (${item.fileSize}) sedang dipersiapkan untuk diunduh.`
+  toastMessage.value = msg
   toastTimer = setTimeout(() => {
     toastMessage.value = null
   }, 4000)
+}
+
+const downloadItem = (item: ToolkitItem) => {
+  if (item.downloadUrl) {
+    const link = document.createElement('a')
+    link.href = item.downloadUrl
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.download = `${item.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    showToast(`Mengunduh "${item.title}" (${item.fileSize})...`)
+    return
+  }
+
+  showToast(`File PDF untuk "${item.title}" belum diunggah oleh Admin.`)
 }
 
 const onKeyDown = (e: KeyboardEvent) => {
@@ -444,6 +503,7 @@ const onKeyDown = (e: KeyboardEvent) => {
 
 onMounted(() => {
   window.addEventListener('keydown', onKeyDown)
+  fetchToolkits()
 })
 
 onUnmounted(() => {

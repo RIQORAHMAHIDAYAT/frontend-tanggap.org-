@@ -41,6 +41,26 @@ export const getBaseUrl = (): string => {
   return url.replace(/\/$/, '')
 }
 
+export const resolveApiAssetUrl = (path?: string | null): string => {
+  if (!path || path === '#') return ''
+  if (
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('data:') ||
+    path.startsWith('blob:')
+  ) {
+    return path
+  }
+  const base = getBaseUrl()
+  if (path.startsWith('/api/')) {
+    return `${base}${path.slice(4)}`
+  }
+  if (path.startsWith('/')) {
+    return `${base}${path}`
+  }
+  return `${base}/${path}`
+}
+
 export async function apiClient<T = unknown>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const { params, headers, timeout = 10000, ...customConfig } = options
 
@@ -64,9 +84,10 @@ export async function apiClient<T = unknown>(endpoint: string, options: RequestO
 
   // Ambil token JWT jika user sudah login
   const token = localStorage.getItem('tanggap_token')
+  const isFormData = typeof FormData !== 'undefined' && customConfig.body instanceof FormData
 
   const defaultHeaders: HeadersInit = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     Accept: 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...headers,
@@ -138,6 +159,14 @@ export const api = {
     apiClient<T>(endpoint, {
       method: 'PATCH',
       body: body ? JSON.stringify(body) : undefined,
+      ...options,
+    }),
+
+  postForm: <T>(endpoint: string, formData: FormData, options?: RequestOptions) =>
+    apiClient<T>(endpoint, {
+      method: 'POST',
+      body: formData,
+      timeout: 30000,
       ...options,
     }),
 

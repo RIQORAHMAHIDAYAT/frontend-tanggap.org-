@@ -148,7 +148,7 @@
               </div>
               <div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  1.246
+                  {{ totalToolkitViews.toLocaleString('id-ID') }}
                 </div>
                 <div class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
                   Total Dilihat
@@ -164,7 +164,7 @@
               </div>
               <div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  324
+                  {{ totalToolkitDownloads.toLocaleString('id-ID') }}
                 </div>
                 <div class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
                   Total Diunduh
@@ -370,9 +370,141 @@
     <AdminModal
       :is-open="isAddModalOpen"
       :title="`Tambah Konten ${activeTabLabel}`"
-      @close="isAddModalOpen = false"
+      @close="closeAddModal"
     >
-      <div class="space-y-4">
+      <div v-if="activeTab === 'toolkit'" class="space-y-4">
+        <div v-if="toolkitErrorMsg" class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs sm:text-sm font-medium">
+          {{ toolkitErrorMsg }}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Judul Toolkit <span class="text-rose-500">*</span>
+            </label>
+            <input
+              v-model="toolkitForm.title"
+              type="text"
+              placeholder="Contoh: Panduan Mediasi Mandiri"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D] text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Kategori <span class="text-rose-500">*</span>
+            </label>
+            <input
+              v-model="toolkitForm.category"
+              list="toolkit-categories"
+              type="text"
+              placeholder="Mediasi Mandiri"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D] text-sm"
+            />
+            <datalist id="toolkit-categories">
+              <option value="Mediasi Mandiri" />
+              <option value="Bimbingan dan Konseling" />
+              <option value="Komunikasi" />
+              <option value="Konflik" />
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Gambar Cover (JPG/PNG/WEBP)
+            </label>
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#1C368D] rounded-xl p-3 cursor-pointer bg-slate-50/70 transition-colors">
+              <img
+                v-if="toolkitCoverPreview"
+                :src="toolkitCoverPreview"
+                alt="Preview Cover"
+                class="w-full h-28 object-cover rounded-lg mb-2"
+              />
+              <span class="text-xs font-semibold text-[#1C368D]">
+                {{ toolkitForm.imageFile ? toolkitForm.imageFile.name : 'Pilih Gambar Cover (Maks 5 MB)' }}
+              </span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="hidden"
+                @change="onToolkitImageSelected($event, 'add')"
+              />
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              File PDF Toolkit
+            </label>
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#1C368D] rounded-xl p-3 cursor-pointer bg-slate-50/70 transition-colors min-h-[104px] text-center">
+              <span class="text-xs font-bold text-slate-700 mb-1">
+                {{ toolkitForm.pdfFile ? toolkitForm.pdfFile.name : 'Pilih File PDF (Maks 10 MB)' }}
+              </span>
+              <span class="text-[11px] text-slate-500">
+                {{ toolkitForm.pdfSizeText || 'Format .pdf untuk diunduh siswa' }}
+              </span>
+              <input
+                type="file"
+                accept="application/pdf"
+                class="hidden"
+                @change="onToolkitPdfSelected($event, 'add')"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Target Pengguna
+            </label>
+            <input
+              v-model="toolkitForm.targetUser"
+              type="text"
+              placeholder="Contoh: Siswa SMA & Guru BK"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D] text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Jumlah Halaman
+            </label>
+            <input
+              v-model="toolkitForm.pages"
+              type="text"
+              placeholder="Contoh: 12 Halaman"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D] text-sm"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Deskripsi Singkat <span class="text-rose-500">*</span>
+          </label>
+          <textarea
+            v-model="toolkitForm.description"
+            rows="2"
+            placeholder="Ringkasan singkat yang tampil di kartu Action Toolkit..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D] text-sm"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Deskripsi Lengkap
+          </label>
+          <textarea
+            v-model="toolkitForm.longDescription"
+            rows="3"
+            placeholder="Penjelasan lengkap panduan untuk siswa..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D] text-sm"
+          ></textarea>
+        </div>
+      </div>
+
+      <div v-else class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
             Judul / Nama Konten
@@ -399,8 +531,9 @@
 
       <template #footer>
         <button
-          @click="isAddModalOpen = false"
+          @click="closeAddModal"
           type="button"
+          :disabled="isSavingToolkit"
           class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer transition-colors"
         >
           Batal
@@ -408,20 +541,162 @@
         <button
           @click="submitAddContent"
           type="button"
-          class="px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-blue-800 text-white font-bold text-sm cursor-pointer transition-colors shadow-sm"
+          :disabled="isSavingToolkit"
+          class="px-5 py-2.5 rounded-xl bg-[#1C368D] hover:bg-[#162B70] disabled:opacity-60 text-white font-bold text-sm cursor-pointer transition-colors shadow-sm"
         >
-          Simpan Konten
+          {{ isSavingToolkit ? 'Mengunggah...' : 'Simpan Konten' }}
         </button>
       </template>
     </AdminModal>
 
-    <!-- Detail Modal -->
+    <!-- Detail & Edit Modal -->
     <AdminModal
       :is-open="isDetailModalOpen"
-      :title="`Detail Konten - ${activeTabLabel}`"
-      @close="isDetailModalOpen = false"
+      :title="activeTab === 'toolkit' ? 'Detail & Edit Action Toolkit' : `Detail Konten - ${activeTabLabel}`"
+      @close="closeDetailModal"
     >
-      <div v-if="selectedItem" class="space-y-4 text-sm sm:text-base">
+      <div v-if="selectedItem && activeTab === 'toolkit'" class="space-y-4 text-sm">
+        <div v-if="toolkitErrorMsg" class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs sm:text-sm font-medium">
+          {{ toolkitErrorMsg }}
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100 items-start">
+          <div class="w-full sm:w-32 h-24 rounded-xl bg-slate-200/70 overflow-hidden shrink-0 flex items-center justify-center">
+            <img
+              v-if="editCoverPreview || resolveToolkitImage(selectedItem)"
+              :src="editCoverPreview || resolveToolkitImage(selectedItem)"
+              alt="Cover Toolkit"
+              class="w-full h-full object-cover"
+            />
+            <span v-else class="text-xs text-slate-400 font-medium">Tanpa Cover</span>
+          </div>
+          <div class="flex-1 space-y-1.5 min-w-0">
+            <div class="text-xs font-bold text-[#1C368D]">{{ selectedItem.category }}</div>
+            <div class="font-extrabold text-slate-900 text-base truncate">{{ selectedItem.title }}</div>
+            <div class="flex flex-wrap gap-3 text-xs text-slate-500 font-medium">
+              <span>Dilihat: <strong class="text-slate-800">{{ selectedItem.views }}</strong></span>
+              <span>Diunduh: <strong class="text-slate-800">{{ selectedItem.downloads }}</strong></span>
+              <span>Ukuran: <strong class="text-slate-800">{{ selectedItem.fileSize || '-' }}</strong></span>
+            </div>
+            <div class="pt-1">
+              <a
+                v-if="selectedItem.downloadUrl"
+                :href="resolveToolkitPreviewUrl(selectedItem.downloadUrl)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1C368D] hover:underline"
+              >
+                Buka / Cek File PDF Saat Ini ↗
+              </a>
+              <span v-else class="text-xs text-amber-600 font-medium">
+                Belum ada file PDF terunggah.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Judul Toolkit
+            </label>
+            <input
+              v-model="editToolkitForm.title"
+              type="text"
+              class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D]"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Kategori
+            </label>
+            <input
+              v-model="editToolkitForm.category"
+              list="toolkit-categories"
+              type="text"
+              class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D]"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Ganti Gambar Cover (Opsional)
+            </label>
+            <label class="flex items-center justify-center border border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl px-3 py-2.5 cursor-pointer bg-slate-50 text-xs font-semibold text-[#1C368D] text-center">
+              <span class="truncate">{{ editToolkitForm.imageFile ? editToolkitForm.imageFile.name : 'Pilih Gambar Baru (Maks 5 MB)' }}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="hidden"
+                @change="onToolkitImageSelected($event, 'edit')"
+              />
+            </label>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Ganti File PDF (Opsional)
+            </label>
+            <label class="flex items-center justify-center border border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl px-3 py-2.5 cursor-pointer bg-slate-50 text-xs font-semibold text-[#1C368D] text-center">
+              <span class="truncate">{{ editToolkitForm.pdfFile ? `${editToolkitForm.pdfFile.name} (${editToolkitForm.pdfSizeText})` : 'Pilih File PDF Baru (Maks 10 MB)' }}</span>
+              <input
+                type="file"
+                accept="application/pdf"
+                class="hidden"
+                @change="onToolkitPdfSelected($event, 'edit')"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Target Pengguna
+            </label>
+            <input
+              v-model="editToolkitForm.targetUser"
+              type="text"
+              class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D]"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Jumlah Halaman
+            </label>
+            <input
+              v-model="editToolkitForm.pages"
+              type="text"
+              class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Deskripsi Singkat
+          </label>
+          <textarea
+            v-model="editToolkitForm.description"
+            rows="2"
+            class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D]"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Deskripsi Lengkap
+          </label>
+          <textarea
+            v-model="editToolkitForm.longDescription"
+            rows="3"
+            class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1C368D]"
+          ></textarea>
+        </div>
+      </div>
+
+      <div v-else-if="selectedItem" class="space-y-4 text-sm sm:text-base">
         <div class="bg-slate-50 p-4 rounded-2xl space-y-2.5 border border-slate-100">
           <div v-for="(val, key) in selectedItem" :key="key" class="flex justify-between py-1 border-b border-slate-200/60 last:border-0">
             <span class="text-slate-500 font-medium capitalize">{{ key }}:</span>
@@ -431,22 +706,68 @@
       </div>
 
       <template #footer>
-        <button
-          @click="isDetailModalOpen = false"
-          type="button"
-          class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer transition-colors"
-        >
-          Tutup
-        </button>
+        <div class="flex items-center justify-between w-full gap-2">
+          <div class="flex items-center gap-2">
+            <template v-if="activeTab === 'toolkit' && selectedItem">
+              <button
+                v-if="!isConfirmingDeleteToolkit"
+                @click="isConfirmingDeleteToolkit = true"
+                type="button"
+                :disabled="isSavingToolkit"
+                class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs sm:text-sm cursor-pointer transition-colors border border-red-200"
+              >
+                Hapus
+              </button>
+              <template v-else>
+                <button
+                  @click="deleteToolkitItem"
+                  type="button"
+                  :disabled="isSavingToolkit"
+                  class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm cursor-pointer transition-colors"
+                >
+                  Yakin Hapus?
+                </button>
+                <button
+                  @click="isConfirmingDeleteToolkit = false"
+                  type="button"
+                  :disabled="isSavingToolkit"
+                  class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs cursor-pointer"
+                >
+                  Batal
+                </button>
+              </template>
+            </template>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              @click="closeDetailModal"
+              type="button"
+              :disabled="isSavingToolkit"
+              class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer transition-colors"
+            >
+              Tutup
+            </button>
+            <button
+              v-if="activeTab === 'toolkit' && selectedItem"
+              @click="submitEditToolkit"
+              type="button"
+              :disabled="isSavingToolkit"
+              class="px-5 py-2.5 rounded-xl bg-[#1C368D] hover:bg-[#162B70] disabled:opacity-60 text-white font-bold text-sm cursor-pointer transition-colors shadow-sm"
+            >
+              {{ isSavingToolkit ? 'Menyimpan...' : 'Simpan Perubahan' }}
+            </button>
+          </div>
+        </div>
       </template>
     </AdminModal>
   </AdminLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import AdminLayout from '../../components/layouts/AdminLayout.vue'
 import AdminModal from '../../components/admin/AdminModal.vue'
+import { api, isMockMode, resolveApiAssetUrl } from '../../services/api'
 
 type TabType = 'amigo' | 'toolkit' | 'weekly' | 'badge'
 
@@ -537,12 +858,28 @@ const filteredAmigo = computed(() => {
   )
 })
 
-// 2. Data Action Toolkit (Matching Manajemen konten toolkit.png)
-const toolkitList = ref([
+interface AdminToolkitItem {
+  id: number
+  title: string
+  category: string
+  description: string
+  longDescription?: string
+  imageUrl?: string
+  downloadUrl?: string
+  hasPdf?: boolean
+  fileSize?: string
+  pages?: string
+  targetUser?: string
+  views: number
+  downloads: number
+}
+
+const toolkitList = ref<AdminToolkitItem[]>([
   {
     id: 1,
     title: 'Template Konseling Individu',
     category: 'Konseling',
+    description: 'Perangkat bantu konseling individu siswa.',
     views: 234,
     downloads: 36
   },
@@ -550,24 +887,51 @@ const toolkitList = ref([
     id: 2,
     title: 'Lembar Kerja Meditasi',
     category: 'Meditasi',
+    description: 'Lembar refleksi regulasi emosi.',
     views: 321,
     downloads: 56
-  },
-  {
-    id: 3,
-    title: 'Panduan Komunikasi Efektif',
-    category: 'Komunikasi',
-    views: 43,
-    downloads: 79
-  },
-  {
-    id: 4,
-    title: 'Checklist Resolusi Konflik',
-    category: 'Konflik',
-    views: 569,
-    downloads: 52
   }
 ])
+
+const totalToolkitViews = computed(() =>
+  toolkitList.value.reduce((acc, item) => acc + (Number(item.views) || 0), 0)
+)
+
+const totalToolkitDownloads = computed(() =>
+  toolkitList.value.reduce((acc, item) => acc + (Number(item.downloads) || 0), 0)
+)
+
+const mapApiToolkit = (t: any): AdminToolkitItem => ({
+  id: Number(t.id),
+  title: t.title || 'Action Toolkit',
+  category: t.category || 'Mediasi Mandiri',
+  description: t.description || '',
+  longDescription: t.longDescription || t.long_description || '',
+  imageUrl: t.imageUrl || t.image || '',
+  downloadUrl: t.downloadUrl || t.download_url || '',
+  hasPdf: Boolean(t.hasPdf),
+  fileSize: t.fileSize || t.file_size || '-',
+  pages: t.pages || '-',
+  targetUser: t.targetUser || t.target_user || 'Siswa SMA & Guru BK',
+  views: Number(t.viewsCount ?? t.views_count ?? 0),
+  downloads: Number(t.downloadsCount ?? t.downloads_count ?? 0),
+})
+
+const fetchToolkits = async () => {
+  if (isMockMode()) return
+  try {
+    const res = await api.get<{ success?: boolean; data?: any[] }>('content/toolkits')
+    if (Array.isArray(res?.data)) {
+      toolkitList.value = res.data.map(mapApiToolkit)
+    }
+  } catch (err) {
+    console.warn('Gagal mengambil daftar Action Toolkit:', err)
+  }
+}
+
+onMounted(() => {
+  fetchToolkits()
+})
 
 const filteredToolkits = computed(() => {
   let list = [...toolkitList.value]
@@ -652,22 +1016,157 @@ const filteredBadges = computed(() => {
 })
 
 const isAddModalOpen = ref(false)
+const isSavingToolkit = ref(false)
+const toolkitErrorMsg = ref('')
+const toolkitCoverPreview = ref('')
+const editCoverPreview = ref('')
+
 const newItem = ref({
   title: '',
   description: ''
 })
 
-const submitAddContent = () => {
-  if (!newItem.value.title) return
+const createEmptyToolkitForm = () => ({
+  title: '',
+  category: 'Mediasi Mandiri',
+  description: '',
+  longDescription: '',
+  targetUser: 'Siswa SMA & Guru BK',
+  pages: '',
+  imageFile: null as File | null,
+  pdfFile: null as File | null,
+  pdfSizeText: '',
+})
+
+const toolkitForm = ref(createEmptyToolkitForm())
+const editToolkitForm = ref(createEmptyToolkitForm())
+
+const formatReadableBytes = (bytes: number): string => {
+  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(1)} MB`
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${bytes} B`
+}
+
+const onToolkitImageSelected = (event: Event, mode: 'add' | 'edit') => {
+  toolkitErrorMsg.value = ''
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  if (file.size > 5 * 1024 * 1024) {
+    toolkitErrorMsg.value = 'Ukuran gambar cover maksimal 5 MB.'
+    input.value = ''
+    return
+  }
+
+  const previewUrl = URL.createObjectURL(file)
+  if (mode === 'add') {
+    if (toolkitCoverPreview.value) URL.revokeObjectURL(toolkitCoverPreview.value)
+    toolkitCoverPreview.value = previewUrl
+    toolkitForm.value.imageFile = file
+  } else {
+    if (editCoverPreview.value) URL.revokeObjectURL(editCoverPreview.value)
+    editCoverPreview.value = previewUrl
+    editToolkitForm.value.imageFile = file
+  }
+}
+
+const onToolkitPdfSelected = (event: Event, mode: 'add' | 'edit') => {
+  toolkitErrorMsg.value = ''
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+    toolkitErrorMsg.value = 'File toolkit harus berformat PDF (.pdf).'
+    input.value = ''
+    return
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    toolkitErrorMsg.value = 'Ukuran file PDF maksimal 10 MB.'
+    input.value = ''
+    return
+  }
+
+  const sizeText = formatReadableBytes(file.size)
+  if (mode === 'add') {
+    toolkitForm.value.pdfFile = file
+    toolkitForm.value.pdfSizeText = sizeText
+  } else {
+    editToolkitForm.value.pdfFile = file
+    editToolkitForm.value.pdfSizeText = sizeText
+  }
+}
+
+const closeAddModal = () => {
+  isAddModalOpen.value = false
+  toolkitErrorMsg.value = ''
+  if (toolkitCoverPreview.value) {
+    URL.revokeObjectURL(toolkitCoverPreview.value)
+    toolkitCoverPreview.value = ''
+  }
+  toolkitForm.value = createEmptyToolkitForm()
+}
+
+const buildToolkitFormData = (form: ReturnType<typeof createEmptyToolkitForm>) => {
+  const fd = new FormData()
+  fd.append('title', form.title.trim())
+  fd.append('category', form.category.trim())
+  fd.append('description', form.description.trim())
+  if (form.longDescription.trim()) fd.append('long_description', form.longDescription.trim())
+  if (form.targetUser.trim()) fd.append('target_user', form.targetUser.trim())
+  if (form.pages.trim()) fd.append('pages', form.pages.trim())
+  if (form.imageFile) fd.append('image', form.imageFile)
+  if (form.pdfFile) fd.append('pdf', form.pdfFile)
+  return fd
+}
+
+const submitAddContent = async () => {
   if (activeTab.value === 'toolkit') {
-    toolkitList.value.unshift({
-      id: Date.now(),
-      title: newItem.value.title,
-      category: 'Umum',
-      views: 0,
-      downloads: 0
-    })
-  } else if (activeTab.value === 'weekly') {
+    toolkitErrorMsg.value = ''
+    if (!toolkitForm.value.title.trim() || !toolkitForm.value.category.trim() || !toolkitForm.value.description.trim()) {
+      toolkitErrorMsg.value = 'Judul, Kategori, dan Deskripsi Singkat wajib diisi.'
+      return
+    }
+
+    if (isMockMode()) {
+      toolkitList.value.unshift({
+        id: Date.now(),
+        title: toolkitForm.value.title.trim(),
+        category: toolkitForm.value.category.trim(),
+        description: toolkitForm.value.description.trim(),
+        longDescription: toolkitForm.value.longDescription.trim(),
+        fileSize: toolkitForm.value.pdfSizeText || '-',
+        pages: toolkitForm.value.pages.trim() || '-',
+        targetUser: toolkitForm.value.targetUser.trim() || 'Siswa SMA & Guru BK',
+        views: 0,
+        downloads: 0
+      })
+      closeAddModal()
+      return
+    }
+
+    isSavingToolkit.value = true
+    try {
+      const fd = buildToolkitFormData(toolkitForm.value)
+      const res = await api.postForm<{ success?: boolean; data?: any }>('content/toolkits', fd)
+      if (res?.data) {
+        toolkitList.value.unshift(mapApiToolkit(res.data))
+      } else {
+        await fetchToolkits()
+      }
+      closeAddModal()
+    } catch (err: any) {
+      toolkitErrorMsg.value = err?.message || 'Gagal mengunggah Action Toolkit ke server.'
+    } finally {
+      isSavingToolkit.value = false
+    }
+    return
+  }
+
+  if (!newItem.value.title) return
+  if (activeTab.value === 'weekly') {
     weeklyList.value.unshift({
       id: Date.now(),
       title: newItem.value.title,
@@ -695,11 +1194,121 @@ const submitAddContent = () => {
 }
 
 const isDetailModalOpen = ref(false)
+const isConfirmingDeleteToolkit = ref(false)
 const selectedItem = ref<any>(null)
+
+const resolveToolkitImage = (item: any): string => {
+  if (!item?.imageUrl || String(item.imageUrl).startsWith('/src/')) return ''
+  return resolveApiAssetUrl(item.imageUrl)
+}
+
+const resolveToolkitPreviewUrl = (url?: string): string => {
+  const resolved = resolveApiAssetUrl(url)
+  if (!resolved) return '#'
+  return resolved.includes('?') ? `${resolved}&preview=1` : `${resolved}?preview=1`
+}
+
+const closeDetailModal = () => {
+  isDetailModalOpen.value = false
+  isConfirmingDeleteToolkit.value = false
+  toolkitErrorMsg.value = ''
+  if (editCoverPreview.value) {
+    URL.revokeObjectURL(editCoverPreview.value)
+    editCoverPreview.value = ''
+  }
+}
 
 const openDetail = (item: any) => {
   selectedItem.value = item
+  isConfirmingDeleteToolkit.value = false
+  toolkitErrorMsg.value = ''
+  if (editCoverPreview.value) {
+    URL.revokeObjectURL(editCoverPreview.value)
+    editCoverPreview.value = ''
+  }
+  if (activeTab.value === 'toolkit') {
+    editToolkitForm.value = {
+      title: item.title || '',
+      category: item.category || 'Mediasi Mandiri',
+      description: item.description || '',
+      longDescription: item.longDescription || '',
+      targetUser: item.targetUser || 'Siswa SMA & Guru BK',
+      pages: item.pages && item.pages !== '-' ? item.pages : '',
+      imageFile: null,
+      pdfFile: null,
+      pdfSizeText: '',
+    }
+  }
   isDetailModalOpen.value = true
+}
+
+const submitEditToolkit = async () => {
+  if (!selectedItem.value) return
+  toolkitErrorMsg.value = ''
+  if (!editToolkitForm.value.title.trim() || !editToolkitForm.value.category.trim() || !editToolkitForm.value.description.trim()) {
+    toolkitErrorMsg.value = 'Judul, Kategori, dan Deskripsi Singkat wajib diisi.'
+    return
+  }
+
+  if (isMockMode()) {
+    const idx = toolkitList.value.findIndex(t => t.id === selectedItem.value.id)
+    if (idx !== -1) {
+      toolkitList.value[idx] = {
+        ...toolkitList.value[idx],
+        title: editToolkitForm.value.title.trim(),
+        category: editToolkitForm.value.category.trim(),
+        description: editToolkitForm.value.description.trim(),
+        longDescription: editToolkitForm.value.longDescription.trim(),
+        targetUser: editToolkitForm.value.targetUser.trim() || 'Siswa SMA & Guru BK',
+        pages: editToolkitForm.value.pages.trim() || '-',
+        fileSize: editToolkitForm.value.pdfSizeText || toolkitList.value[idx].fileSize,
+      }
+    }
+    closeDetailModal()
+    return
+  }
+
+  isSavingToolkit.value = true
+  try {
+    const fd = buildToolkitFormData(editToolkitForm.value)
+    const res = await api.postForm<{ success?: boolean; data?: any }>(
+      `content/toolkits/${selectedItem.value.id}`,
+      fd
+    )
+    if (res?.data) {
+      const updated = mapApiToolkit(res.data)
+      const idx = toolkitList.value.findIndex(t => t.id === updated.id)
+      if (idx !== -1) toolkitList.value[idx] = updated
+    } else {
+      await fetchToolkits()
+    }
+    closeDetailModal()
+  } catch (err: any) {
+    toolkitErrorMsg.value = err?.message || 'Gagal memperbarui Action Toolkit.'
+  } finally {
+    isSavingToolkit.value = false
+  }
+}
+
+const deleteToolkitItem = async () => {
+  if (!selectedItem.value) return
+
+  const targetId = selectedItem.value.id
+  if (!isMockMode()) {
+    isSavingToolkit.value = true
+    try {
+      await api.delete(`content/toolkits/${targetId}`)
+    } catch (err: any) {
+      toolkitErrorMsg.value = err?.message || 'Gagal menghapus Action Toolkit.'
+      isSavingToolkit.value = false
+      return
+    } finally {
+      isSavingToolkit.value = false
+    }
+  }
+
+  toolkitList.value = toolkitList.value.filter(t => t.id !== targetId)
+  closeDetailModal()
 }
 </script>
 

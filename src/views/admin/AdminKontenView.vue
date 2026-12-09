@@ -209,13 +209,22 @@
                       {{ item.downloads }}
                     </td>
                     <td class="py-4 px-6 text-center">
-                      <button
-                        @click="openDetail(item)"
-                        type="button"
-                        class="px-4 py-1.5 rounded-lg border border-slate-300 text-[#1C368D] hover:bg-blue-50 active:scale-95 font-bold text-xs transition-all cursor-pointer"
-                      >
-                        Detail
-                      </button>
+                      <div class="inline-flex items-center justify-center gap-2">
+                        <button
+                          @click="openDetail(item)"
+                          type="button"
+                          class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          @click="openEdit(item)"
+                          type="button"
+                          class="px-3.5 py-1.5 rounded-lg border border-[#1C368D] text-[#1C368D] hover:bg-[#1C368D] hover:text-white active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -269,13 +278,22 @@
                       {{ item.period }}
                     </td>
                     <td class="py-4 px-6 text-center">
-                      <button
-                        @click="openDetail(item)"
-                        type="button"
-                        class="px-4 py-1.5 rounded-lg border border-slate-300 text-[#1C368D] hover:bg-blue-50 active:scale-95 font-bold text-xs transition-all cursor-pointer"
-                      >
-                        Detail
-                      </button>
+                      <div class="inline-flex items-center justify-center gap-2">
+                        <button
+                          @click="openDetail(item)"
+                          type="button"
+                          class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          @click="openEdit(item)"
+                          type="button"
+                          class="px-3.5 py-1.5 rounded-lg border border-[#1C368D] text-[#1C368D] hover:bg-[#1C368D] hover:text-white active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -341,13 +359,22 @@
                       {{ item.description }}
                     </td>
                     <td class="py-4 px-6 text-center">
-                      <button
-                        @click="openDetail(item)"
-                        type="button"
-                        class="px-4 py-1.5 rounded-lg border border-slate-300 text-[#1C368D] hover:bg-blue-50 active:scale-95 font-bold text-xs transition-all cursor-pointer"
-                      >
-                        Detail
-                      </button>
+                      <div class="inline-flex items-center justify-center gap-2">
+                        <button
+                          @click="openDetail(item)"
+                          type="button"
+                          class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          @click="openEdit(item)"
+                          type="button"
+                          class="px-3.5 py-1.5 rounded-lg border border-[#1C368D] text-[#1C368D] hover:bg-[#1C368D] hover:text-white active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -414,15 +441,23 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               Gambar Cover (JPG/PNG/WEBP)
             </label>
-            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#1C368D] rounded-xl p-3 cursor-pointer bg-slate-50/70 transition-colors">
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl p-3 cursor-pointer bg-slate-50/70 hover:bg-blue-50/30 transition-colors min-h-[116px] text-center">
               <img
                 v-if="toolkitCoverPreview"
                 :src="toolkitCoverPreview"
                 alt="Preview Cover"
-                class="w-full h-28 object-cover rounded-lg mb-2"
+                class="w-full h-24 object-cover rounded-lg mb-2"
               />
-              <span class="text-xs font-semibold text-[#1C368D]">
-                {{ toolkitForm.imageFile ? toolkitForm.imageFile.name : 'Pilih Gambar Cover (Maks 5 MB)' }}
+              <div v-else class="w-9 h-9 rounded-full bg-blue-100/80 text-[#1C368D] flex items-center justify-center mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-[#1C368D] truncate max-w-full">
+                {{ toolkitForm.imageFile ? toolkitForm.imageFile.name : 'Upload Gambar Cover' }}
+              </span>
+              <span class="text-[11px] text-slate-500 mt-0.5">
+                {{ toolkitForm.imageFile ? 'Klik untuk ganti gambar' : 'JPG, PNG, WEBP (Maks 5 MB)' }}
               </span>
               <input
                 type="file"
@@ -437,12 +472,17 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               File PDF Toolkit
             </label>
-            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#1C368D] rounded-xl p-3 cursor-pointer bg-slate-50/70 transition-colors min-h-[104px] text-center">
-              <span class="text-xs font-bold text-slate-700 mb-1">
-                {{ toolkitForm.pdfFile ? toolkitForm.pdfFile.name : 'Pilih File PDF (Maks 10 MB)' }}
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl p-3 cursor-pointer bg-slate-50/70 hover:bg-blue-50/30 transition-colors min-h-[116px] text-center">
+              <div class="w-9 h-9 rounded-full bg-blue-100/80 text-[#1C368D] flex items-center justify-center mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-[#1C368D] truncate max-w-full">
+                {{ toolkitForm.pdfFile ? toolkitForm.pdfFile.name : 'Upload File PDF' }}
               </span>
-              <span class="text-[11px] text-slate-500">
-                {{ toolkitForm.pdfSizeText || 'Format .pdf untuk diunduh siswa' }}
+              <span class="text-[11px] text-slate-500 mt-0.5">
+                {{ toolkitForm.pdfSizeText ? `Ukuran: ${toolkitForm.pdfSizeText}` : 'Format .pdf (Maks 10 MB)' }}
               </span>
               <input
                 type="file"
@@ -549,13 +589,107 @@
       </template>
     </AdminModal>
 
-    <!-- Detail & Edit Modal -->
+    <!-- Detail Modal (Read-Only) -->
     <AdminModal
       :is-open="isDetailModalOpen"
-      :title="activeTab === 'toolkit' ? 'Detail & Edit Action Toolkit' : `Detail Konten - ${activeTabLabel}`"
+      :title="activeTab === 'toolkit' ? 'Detail Action Toolkit' : `Detail Konten - ${activeTabLabel}`"
       @close="closeDetailModal"
     >
       <div v-if="selectedItem && activeTab === 'toolkit'" class="space-y-4 text-sm">
+        <div class="flex flex-col sm:flex-row gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100 items-start">
+          <div class="w-full sm:w-32 h-24 rounded-xl bg-slate-200/70 overflow-hidden shrink-0 flex items-center justify-center">
+            <img
+              v-if="resolveToolkitImage(selectedItem)"
+              :src="resolveToolkitImage(selectedItem)"
+              alt="Cover Toolkit"
+              class="w-full h-full object-cover"
+            />
+            <span v-else class="text-xs text-slate-400 font-medium">Tanpa Cover</span>
+          </div>
+          <div class="flex-1 space-y-1.5 min-w-0">
+            <div class="text-xs font-bold text-[#1C368D]">{{ selectedItem.category }}</div>
+            <div class="font-extrabold text-slate-900 text-base">{{ selectedItem.title }}</div>
+            <div class="flex flex-wrap gap-3 text-xs text-slate-500 font-medium">
+              <span>Dilihat: <strong class="text-slate-800">{{ selectedItem.views }}</strong></span>
+              <span>Diunduh: <strong class="text-slate-800">{{ selectedItem.downloads }}</strong></span>
+              <span>Ukuran: <strong class="text-slate-800">{{ selectedItem.fileSize || '-' }}</strong></span>
+            </div>
+            <div class="pt-1">
+              <a
+                v-if="selectedItem.downloadUrl"
+                :href="resolveToolkitPreviewUrl(selectedItem.downloadUrl)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1C368D] hover:underline"
+              >
+                Buka / Cek File PDF Saat Ini ↗
+              </a>
+              <span v-else class="text-xs text-amber-600 font-medium">
+                Belum ada file PDF terunggah.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Target Pengguna</div>
+            <div class="font-semibold text-slate-900">{{ selectedItem.targetUser || 'Siswa SMA & Guru BK' }}</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Jumlah Halaman</div>
+            <div class="font-semibold text-slate-900">{{ selectedItem.pages || '-' }}</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Deskripsi Singkat</div>
+          <p class="text-slate-700 leading-relaxed">{{ selectedItem.description || '-' }}</p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Deskripsi Lengkap</div>
+          <p class="text-slate-700 leading-relaxed whitespace-pre-line">{{ selectedItem.longDescription || '-' }}</p>
+        </div>
+      </div>
+
+      <div v-else-if="selectedItem" class="space-y-4 text-sm sm:text-base">
+        <div class="bg-slate-50 p-4 rounded-2xl space-y-2.5 border border-slate-100">
+          <div v-for="(val, key) in selectedItem" :key="key" class="flex justify-between py-1 border-b border-slate-200/60 last:border-0">
+            <span class="text-slate-500 font-medium capitalize">{{ key }}:</span>
+            <span class="font-bold text-slate-900 max-w-[280px] text-right truncate">{{ val }}</span>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex items-center justify-end w-full gap-2">
+          <button
+            @click="closeDetailModal"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer transition-colors"
+          >
+            Tutup
+          </button>
+          <button
+            v-if="activeTab === 'toolkit' && selectedItem"
+            @click="switchDetailToEdit"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-[#1C368D] hover:bg-[#162B70] text-white font-bold text-sm cursor-pointer transition-colors shadow-sm"
+          >
+            Edit Toolkit
+          </button>
+        </div>
+      </template>
+    </AdminModal>
+
+    <!-- Edit Action Toolkit Modal -->
+    <AdminModal
+      :is-open="isEditToolkitModalOpen"
+      title="Edit Action Toolkit"
+      @close="closeEditModal"
+    >
+      <div v-if="selectedItem" class="space-y-4 text-sm">
         <div v-if="toolkitErrorMsg" class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs sm:text-sm font-medium">
           {{ toolkitErrorMsg }}
         </div>
@@ -624,8 +758,16 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               Ganti Gambar Cover (Opsional)
             </label>
-            <label class="flex items-center justify-center border border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl px-3 py-2.5 cursor-pointer bg-slate-50 text-xs font-semibold text-[#1C368D] text-center">
-              <span class="truncate">{{ editToolkitForm.imageFile ? editToolkitForm.imageFile.name : 'Pilih Gambar Baru (Maks 5 MB)' }}</span>
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl px-3 py-3 cursor-pointer bg-slate-50 hover:bg-blue-50/30 transition-colors text-center">
+              <div class="w-8 h-8 rounded-full bg-blue-100/80 text-[#1C368D] flex items-center justify-center mb-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-[#1C368D] truncate max-w-full">
+                {{ editToolkitForm.imageFile ? editToolkitForm.imageFile.name : 'Upload Gambar Baru' }}
+              </span>
+              <span class="text-[11px] text-slate-500 mt-0.5">JPG, PNG, WEBP (Maks 5 MB)</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -638,8 +780,16 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               Ganti File PDF (Opsional)
             </label>
-            <label class="flex items-center justify-center border border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl px-3 py-2.5 cursor-pointer bg-slate-50 text-xs font-semibold text-[#1C368D] text-center">
-              <span class="truncate">{{ editToolkitForm.pdfFile ? `${editToolkitForm.pdfFile.name} (${editToolkitForm.pdfSizeText})` : 'Pilih File PDF Baru (Maks 10 MB)' }}</span>
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl px-3 py-3 cursor-pointer bg-slate-50 hover:bg-blue-50/30 transition-colors text-center">
+              <div class="w-8 h-8 rounded-full bg-blue-100/80 text-[#1C368D] flex items-center justify-center mb-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-[#1C368D] truncate max-w-full">
+                {{ editToolkitForm.pdfFile ? `${editToolkitForm.pdfFile.name} (${editToolkitForm.pdfSizeText})` : 'Upload File PDF Baru' }}
+              </span>
+              <span class="text-[11px] text-slate-500 mt-0.5">Format .pdf (Maks 10 MB)</span>
               <input
                 type="file"
                 accept="application/pdf"
@@ -696,19 +846,10 @@
         </div>
       </div>
 
-      <div v-else-if="selectedItem" class="space-y-4 text-sm sm:text-base">
-        <div class="bg-slate-50 p-4 rounded-2xl space-y-2.5 border border-slate-100">
-          <div v-for="(val, key) in selectedItem" :key="key" class="flex justify-between py-1 border-b border-slate-200/60 last:border-0">
-            <span class="text-slate-500 font-medium capitalize">{{ key }}:</span>
-            <span class="font-bold text-slate-900 max-w-[280px] text-right truncate">{{ val }}</span>
-          </div>
-        </div>
-      </div>
-
       <template #footer>
         <div class="flex items-center justify-between w-full gap-2">
           <div class="flex items-center gap-2">
-            <template v-if="activeTab === 'toolkit' && selectedItem">
+            <template v-if="selectedItem">
               <button
                 v-if="!isConfirmingDeleteToolkit"
                 @click="isConfirmingDeleteToolkit = true"
@@ -740,7 +881,7 @@
           </div>
           <div class="flex items-center gap-2">
             <button
-              @click="closeDetailModal"
+              @click="closeEditModal"
               type="button"
               :disabled="isSavingToolkit"
               class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer transition-colors"
@@ -748,7 +889,7 @@
               Tutup
             </button>
             <button
-              v-if="activeTab === 'toolkit' && selectedItem"
+              v-if="selectedItem"
               @click="submitEditToolkit"
               type="button"
               :disabled="isSavingToolkit"
@@ -1194,6 +1335,7 @@ const submitAddContent = async () => {
 }
 
 const isDetailModalOpen = ref(false)
+const isEditToolkitModalOpen = ref(false)
 const isConfirmingDeleteToolkit = ref(false)
 const selectedItem = ref<any>(null)
 
@@ -1210,6 +1352,10 @@ const resolveToolkitPreviewUrl = (url?: string): string => {
 
 const closeDetailModal = () => {
   isDetailModalOpen.value = false
+}
+
+const closeEditModal = () => {
+  isEditToolkitModalOpen.value = false
   isConfirmingDeleteToolkit.value = false
   toolkitErrorMsg.value = ''
   if (editCoverPreview.value) {
@@ -1220,26 +1366,36 @@ const closeDetailModal = () => {
 
 const openDetail = (item: any) => {
   selectedItem.value = item
+  isDetailModalOpen.value = true
+}
+
+const openEdit = (item: any) => {
+  selectedItem.value = item
   isConfirmingDeleteToolkit.value = false
   toolkitErrorMsg.value = ''
   if (editCoverPreview.value) {
     URL.revokeObjectURL(editCoverPreview.value)
     editCoverPreview.value = ''
   }
-  if (activeTab.value === 'toolkit') {
-    editToolkitForm.value = {
-      title: item.title || '',
-      category: item.category || 'Mediasi Mandiri',
-      description: item.description || '',
-      longDescription: item.longDescription || '',
-      targetUser: item.targetUser || 'Siswa SMA & Guru BK',
-      pages: item.pages && item.pages !== '-' ? item.pages : '',
-      imageFile: null,
-      pdfFile: null,
-      pdfSizeText: '',
-    }
+  editToolkitForm.value = {
+    title: item.title || '',
+    category: item.category || 'Mediasi Mandiri',
+    description: item.description || '',
+    longDescription: item.longDescription || '',
+    targetUser: item.targetUser || 'Siswa SMA & Guru BK',
+    pages: item.pages && item.pages !== '-' ? item.pages : '',
+    imageFile: null,
+    pdfFile: null,
+    pdfSizeText: '',
   }
-  isDetailModalOpen.value = true
+  isEditToolkitModalOpen.value = true
+}
+
+const switchDetailToEdit = () => {
+  if (!selectedItem.value) return
+  const target = selectedItem.value
+  closeDetailModal()
+  openEdit(target)
 }
 
 const submitEditToolkit = async () => {
@@ -1264,7 +1420,7 @@ const submitEditToolkit = async () => {
         fileSize: editToolkitForm.value.pdfSizeText || toolkitList.value[idx].fileSize,
       }
     }
-    closeDetailModal()
+    closeEditModal()
     return
   }
 
@@ -1282,7 +1438,7 @@ const submitEditToolkit = async () => {
     } else {
       await fetchToolkits()
     }
-    closeDetailModal()
+    closeEditModal()
   } catch (err: any) {
     toolkitErrorMsg.value = err?.message || 'Gagal memperbarui Action Toolkit.'
   } finally {
@@ -1308,7 +1464,7 @@ const deleteToolkitItem = async () => {
   }
 
   toolkitList.value = toolkitList.value.filter(t => t.id !== targetId)
-  closeDetailModal()
+  closeEditModal()
 }
 </script>
 

@@ -247,13 +247,13 @@ const handleLogin = async () => {
       password: password.value,
     })
 
-    // Jika email ini sudah di-ACC sebagai guru, pastikan role menjadi Guru BK dan sekolah terpasang
-    let finalRole = res.user?.role || (isApprovedTeacher ? 'Guru BK' : 'Siswa')
+    // Jika email ini sudah di-ACC sebagai guru, pastikan role menjadi Guru/Sekolah dan sekolah terpasang
+    let finalRole = res.user?.role || (isApprovedTeacher ? 'Guru/Sekolah' : 'Siswa')
     const lowerRole = (finalRole || '').toLowerCase()
     if (isApprovedTeacher || lowerRole.includes('guru') || lowerRole.includes('sekolah')) {
-      finalRole = 'Guru BK'
+      finalRole = 'Guru/Sekolah'
       if (res.user) {
-        res.user.role = 'Guru BK'
+        res.user.role = 'Guru/Sekolah'
         res.user.school = teacherSchool || res.user.school || ''
         if (teacherName) res.user.name = teacherName
         localStorage.setItem('tanggap_user', JSON.stringify(res.user))
@@ -268,7 +268,7 @@ const handleLogin = async () => {
         id: 'guru-' + Date.now(),
         name: teacherName || emailClean.split('@')[0],
         email: emailClean,
-        role: 'Guru BK',
+        role: 'Guru/Sekolah',
         school: teacherSchool || ''
       }
       localStorage.setItem('tanggap_token', 'token-guru-' + Date.now())
@@ -283,11 +283,11 @@ const handleLogin = async () => {
     } else {
       // Fallback offline / server unreachable
       const emailLower = emailClean
-      let fallbackRole = isApprovedTeacher ? 'Guru BK' : 'Siswa'
+      let fallbackRole = isApprovedTeacher ? 'Guru/Sekolah' : 'Siswa'
       if (emailLower.includes('admin')) {
         fallbackRole = 'Admin Sekolah'
       } else if (emailLower.includes('guru') || emailLower.includes('teacher')) {
-        fallbackRole = 'Guru BK'
+        fallbackRole = 'Guru/Sekolah'
       }
       const mockUser = {
         id: 'user-demo-1',

@@ -187,7 +187,7 @@ const handleRegister = async () => {
         const approvedList = JSON.parse(rawApproved)
         const matched = approvedList.find((a: any) => a.email.toLowerCase() === emailClean && a.status === 'Disetujui')
         if (matched) {
-          assignedRole = 'Guru BK'
+          assignedRole = 'Guru/Sekolah'
           assignedSchool = matched.schoolName || ''
         }
       }

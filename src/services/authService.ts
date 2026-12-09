@@ -36,9 +36,9 @@ export const authService = {
       const emailLower = payload.email.toLowerCase()
       let role = 'Siswa'
       if (emailLower.includes('admin')) {
-        role = 'Admin Sekolah'
+        role = 'Admin'
       } else if (emailLower.includes('guru') || emailLower.includes('teacher')) {
-        role = 'Guru BK'
+        role = 'Guru/Sekolah'
       }
       const mockRes: AuthResponse = {
         token: 'mock-token-demo',

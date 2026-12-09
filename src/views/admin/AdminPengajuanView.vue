@@ -570,9 +570,9 @@ const updateStatus = async (newStatus: 'Menunggu ditinjau' | 'Disetujui' | 'Dito
           const accs = rawAccs ? JSON.parse(rawAccs) : []
           const existingAccIdx = accs.findIndex((a: any) => a.email.toLowerCase() === picEmail)
           const teacherAccount = {
-            name: selectedItem.value?.pic || 'Guru BK',
+            name: selectedItem.value?.pic || 'Guru/Sekolah',
             email: picEmail,
-            role: 'Guru BK',
+            role: 'Guru/Sekolah',
             school: selectedItem.value?.schoolName || '',
             password: 'Password123!'
           }

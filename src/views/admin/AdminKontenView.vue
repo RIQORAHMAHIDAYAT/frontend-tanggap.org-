@@ -113,7 +113,7 @@
                     <button
                       @click="openDetail(item)"
                       type="button"
-                      class="px-4 py-1.5 rounded-lg border border-slate-300 text-[#1C368D] hover:bg-blue-50 active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                      class="px-3 py-1.5 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 active:scale-95 font-bold text-xs sm:text-sm transition-all cursor-pointer"
                     >
                       Detail
                     </button>
@@ -209,20 +209,29 @@
                       {{ item.downloads }}
                     </td>
                     <td class="py-4 px-6 text-center">
-                      <div class="inline-flex items-center justify-center gap-2">
+                      <div class="flex items-center justify-center gap-2">
                         <button
                           @click="openDetail(item)"
                           type="button"
-                          class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                          class="px-3 py-1.5 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 active:scale-95 font-bold text-xs sm:text-sm transition-all cursor-pointer"
                         >
                           Detail
                         </button>
                         <button
                           @click="openEdit(item)"
                           type="button"
-                          class="px-3.5 py-1.5 rounded-lg border border-[#1C368D] text-[#1C368D] hover:bg-[#1C368D] hover:text-white active:scale-95 font-bold text-xs transition-all cursor-pointer"
+                          class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 active:scale-95 font-bold text-xs sm:text-sm transition-all cursor-pointer"
+                          title="Edit Toolkit"
                         >
                           Edit
+                        </button>
+                        <button
+                          @click="confirmDeleteToolkit(item)"
+                          type="button"
+                          class="px-3 py-1.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 active:scale-95 font-bold text-xs sm:text-sm transition-all cursor-pointer"
+                          title="Hapus Toolkit"
+                        >
+                          Hapus
                         </button>
                       </div>
                     </td>
@@ -278,22 +287,13 @@
                       {{ item.period }}
                     </td>
                     <td class="py-4 px-6 text-center">
-                      <div class="inline-flex items-center justify-center gap-2">
-                        <button
-                          @click="openDetail(item)"
-                          type="button"
-                          class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 font-bold text-xs transition-all cursor-pointer"
-                        >
-                          Detail
-                        </button>
-                        <button
-                          @click="openEdit(item)"
-                          type="button"
-                          class="px-3.5 py-1.5 rounded-lg border border-[#1C368D] text-[#1C368D] hover:bg-[#1C368D] hover:text-white active:scale-95 font-bold text-xs transition-all cursor-pointer"
-                        >
-                          Edit
-                        </button>
-                      </div>
+                      <button
+                        @click="openDetail(item)"
+                        type="button"
+                        class="px-3 py-1.5 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 active:scale-95 font-bold text-xs sm:text-sm transition-all cursor-pointer"
+                      >
+                        Detail
+                      </button>
                     </td>
                   </tr>
                 </tbody>
@@ -359,22 +359,13 @@
                       {{ item.description }}
                     </td>
                     <td class="py-4 px-6 text-center">
-                      <div class="inline-flex items-center justify-center gap-2">
-                        <button
-                          @click="openDetail(item)"
-                          type="button"
-                          class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 font-bold text-xs transition-all cursor-pointer"
-                        >
-                          Detail
-                        </button>
-                        <button
-                          @click="openEdit(item)"
-                          type="button"
-                          class="px-3.5 py-1.5 rounded-lg border border-[#1C368D] text-[#1C368D] hover:bg-[#1C368D] hover:text-white active:scale-95 font-bold text-xs transition-all cursor-pointer"
-                        >
-                          Edit
-                        </button>
-                      </div>
+                      <button
+                        @click="openDetail(item)"
+                        type="button"
+                        class="px-3 py-1.5 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 active:scale-95 font-bold text-xs sm:text-sm transition-all cursor-pointer"
+                      >
+                        Detail
+                      </button>
                     </td>
                   </tr>
                 </tbody>
@@ -756,16 +747,22 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Ganti Gambar Cover (Opsional)
+              Gambar Cover Card (Opsional)
             </label>
-            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl px-3 py-3 cursor-pointer bg-slate-50 hover:bg-blue-50/30 transition-colors text-center">
-              <div class="w-8 h-8 rounded-full bg-blue-100/80 text-[#1C368D] flex items-center justify-center mb-1.5">
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1C368D] rounded-xl px-3 py-3 cursor-pointer bg-slate-50 hover:bg-blue-50/30 transition-colors text-center min-h-[116px]">
+              <img
+                v-if="editCoverPreview || resolveToolkitImage(selectedItem)"
+                :src="editCoverPreview || resolveToolkitImage(selectedItem)"
+                alt="Preview Cover Card"
+                class="w-full h-20 object-cover rounded-lg mb-2"
+              />
+              <div v-else class="w-8 h-8 rounded-full bg-blue-100/80 text-[#1C368D] flex items-center justify-center mb-1.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
               </div>
               <span class="text-xs font-semibold text-[#1C368D] truncate max-w-full">
-                {{ editToolkitForm.imageFile ? editToolkitForm.imageFile.name : 'Upload Gambar Baru' }}
+                {{ editToolkitForm.imageFile ? editToolkitForm.imageFile.name : 'Upload / Ganti Gambar Cover' }}
               </span>
               <span class="text-[11px] text-slate-500 mt-0.5">JPG, PNG, WEBP (Maks 5 MB)</span>
               <input
@@ -847,57 +844,68 @@
       </div>
 
       <template #footer>
-        <div class="flex items-center justify-between w-full gap-2">
-          <div class="flex items-center gap-2">
-            <template v-if="selectedItem">
-              <button
-                v-if="!isConfirmingDeleteToolkit"
-                @click="isConfirmingDeleteToolkit = true"
-                type="button"
-                :disabled="isSavingToolkit"
-                class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs sm:text-sm cursor-pointer transition-colors border border-red-200"
-              >
-                Hapus
-              </button>
-              <template v-else>
-                <button
-                  @click="deleteToolkitItem"
-                  type="button"
-                  :disabled="isSavingToolkit"
-                  class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm cursor-pointer transition-colors"
-                >
-                  Yakin Hapus?
-                </button>
-                <button
-                  @click="isConfirmingDeleteToolkit = false"
-                  type="button"
-                  :disabled="isSavingToolkit"
-                  class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs cursor-pointer"
-                >
-                  Batal
-                </button>
-              </template>
-            </template>
-          </div>
-          <div class="flex items-center gap-2">
-            <button
-              @click="closeEditModal"
-              type="button"
-              :disabled="isSavingToolkit"
-              class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer transition-colors"
-            >
-              Tutup
-            </button>
-            <button
-              v-if="selectedItem"
-              @click="submitEditToolkit"
-              type="button"
-              :disabled="isSavingToolkit"
-              class="px-5 py-2.5 rounded-xl bg-[#1C368D] hover:bg-[#162B70] disabled:opacity-60 text-white font-bold text-sm cursor-pointer transition-colors shadow-sm"
-            >
-              {{ isSavingToolkit ? 'Menyimpan...' : 'Simpan Perubahan' }}
-            </button>
-          </div>
+        <div class="flex items-center justify-end w-full gap-2">
+          <button
+            @click="closeEditModal"
+            type="button"
+            :disabled="isSavingToolkit"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer transition-colors"
+          >
+            Tutup
+          </button>
+          <button
+            v-if="selectedItem"
+            @click="submitEditToolkit"
+            type="button"
+            :disabled="isSavingToolkit"
+            class="px-5 py-2.5 rounded-xl bg-[#1C368D] hover:bg-[#162B70] disabled:opacity-60 text-white font-bold text-sm cursor-pointer transition-colors shadow-sm"
+          >
+            {{ isSavingToolkit ? 'Menyimpan...' : 'Simpan Perubahan' }}
+          </button>
+        </div>
+      </template>
+    </AdminModal>
+
+    <!-- Modal Konfirmasi Hapus Action Toolkit -->
+    <AdminModal
+      :is-open="isDeleteToolkitModalOpen"
+      title="Konfirmasi Hapus Action Toolkit"
+      @close="isDeleteToolkitModalOpen = false"
+    >
+      <div v-if="toolkitToDelete" class="space-y-4 py-2 text-center sm:text-left">
+        <div v-if="toolkitErrorMsg" class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs sm:text-sm font-medium text-left">
+          {{ toolkitErrorMsg }}
+        </div>
+        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-2xl mb-2">
+          ⚠️
+        </div>
+        <h4 class="text-lg font-bold text-slate-800 text-center">
+          Hapus Action Toolkit Ini?
+        </h4>
+        <p class="text-slate-600 text-sm text-center leading-relaxed">
+          Apakah Anda yakin ingin menghapus toolkit <strong>{{ toolkitToDelete.title }}</strong> ({{ toolkitToDelete.category }})? Data, gambar cover, dan file PDF terkait akan dihapus permanen dari sistem.
+        </p>
+      </div>
+
+      <template #footer>
+        <div class="flex items-center justify-end gap-3 w-full">
+          <button
+            @click="isDeleteToolkitModalOpen = false"
+            type="button"
+            :disabled="isSavingToolkit"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm cursor-pointer transition-colors"
+          >
+            Batal
+          </button>
+          <button
+            @click="executeDeleteToolkit"
+            type="button"
+            :disabled="isSavingToolkit"
+            class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-bold text-xs sm:text-sm cursor-pointer transition-all shadow-md active:scale-95 flex items-center gap-1.5"
+          >
+            <span v-if="isSavingToolkit">Menghapus...</span>
+            <span v-else>Ya, Hapus Toolkit</span>
+          </button>
         </div>
       </template>
     </AdminModal>
@@ -1336,7 +1344,8 @@ const submitAddContent = async () => {
 
 const isDetailModalOpen = ref(false)
 const isEditToolkitModalOpen = ref(false)
-const isConfirmingDeleteToolkit = ref(false)
+const isDeleteToolkitModalOpen = ref(false)
+const toolkitToDelete = ref<any>(null)
 const selectedItem = ref<any>(null)
 
 const resolveToolkitImage = (item: any): string => {
@@ -1356,7 +1365,6 @@ const closeDetailModal = () => {
 
 const closeEditModal = () => {
   isEditToolkitModalOpen.value = false
-  isConfirmingDeleteToolkit.value = false
   toolkitErrorMsg.value = ''
   if (editCoverPreview.value) {
     URL.revokeObjectURL(editCoverPreview.value)
@@ -1371,7 +1379,6 @@ const openDetail = (item: any) => {
 
 const openEdit = (item: any) => {
   selectedItem.value = item
-  isConfirmingDeleteToolkit.value = false
   toolkitErrorMsg.value = ''
   if (editCoverPreview.value) {
     URL.revokeObjectURL(editCoverPreview.value)
@@ -1396,6 +1403,34 @@ const switchDetailToEdit = () => {
   const target = selectedItem.value
   closeDetailModal()
   openEdit(target)
+}
+
+const confirmDeleteToolkit = (item: any) => {
+  toolkitToDelete.value = item
+  toolkitErrorMsg.value = ''
+  isDeleteToolkitModalOpen.value = true
+}
+
+const executeDeleteToolkit = async () => {
+  if (!toolkitToDelete.value) return
+
+  const targetId = toolkitToDelete.value.id
+  if (!isMockMode()) {
+    isSavingToolkit.value = true
+    try {
+      await api.delete(`content/toolkits/${targetId}`)
+    } catch (err: any) {
+      toolkitErrorMsg.value = err?.message || 'Gagal menghapus Action Toolkit.'
+      isSavingToolkit.value = false
+      return
+    } finally {
+      isSavingToolkit.value = false
+    }
+  }
+
+  toolkitList.value = toolkitList.value.filter(t => t.id !== targetId)
+  isDeleteToolkitModalOpen.value = false
+  toolkitToDelete.value = null
 }
 
 const submitEditToolkit = async () => {
@@ -1444,27 +1479,6 @@ const submitEditToolkit = async () => {
   } finally {
     isSavingToolkit.value = false
   }
-}
-
-const deleteToolkitItem = async () => {
-  if (!selectedItem.value) return
-
-  const targetId = selectedItem.value.id
-  if (!isMockMode()) {
-    isSavingToolkit.value = true
-    try {
-      await api.delete(`content/toolkits/${targetId}`)
-    } catch (err: any) {
-      toolkitErrorMsg.value = err?.message || 'Gagal menghapus Action Toolkit.'
-      isSavingToolkit.value = false
-      return
-    } finally {
-      isSavingToolkit.value = false
-    }
-  }
-
-  toolkitList.value = toolkitList.value.filter(t => t.id !== targetId)
-  closeEditModal()
 }
 </script>
 

@@ -89,13 +89,13 @@
           :key="n"
           class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-xs animate-pulse"
         >
-          <div class="w-full h-72 sm:h-80 rounded-2xl bg-slate-100 mb-5"></div>
-          <div class="h-6 bg-slate-100 rounded-lg w-3/4 mb-3"></div>
-          <div class="h-4 bg-slate-100 rounded-lg w-full mb-2"></div>
-          <div class="h-4 bg-slate-100 rounded-lg w-2/3 mb-6"></div>
+          <div class="w-full h-72 sm:h-80 rounded-2xl bg-slate-200/80 mb-5"></div>
+          <div class="h-6 bg-slate-200/80 rounded-lg w-3/4 mb-3"></div>
+          <div class="h-4 bg-slate-200/80 rounded-lg w-full mb-2"></div>
+          <div class="h-4 bg-slate-200/80 rounded-lg w-2/3 mb-6"></div>
           <div class="flex items-center justify-between pt-2">
-            <div class="h-5 bg-slate-100 rounded-lg w-24"></div>
-            <div class="w-9 h-9 rounded-full bg-slate-100"></div>
+            <div class="h-5 bg-slate-200/80 rounded-lg w-24"></div>
+            <div class="w-9 h-9 rounded-full bg-slate-200/80"></div>
           </div>
         </div>
       </div>
@@ -395,8 +395,30 @@ const defaultItems: ToolkitItem[] = [
   }
 ]
 
-const items = ref<ToolkitItem[]>(isMockMode() ? defaultItems : [])
-const isLoading = ref(!isMockMode())
+const TOOLKIT_CACHE_KEY = 'tanggap_action_toolkits_cache_v1'
+
+const readToolkitCache = (): ToolkitItem[] | null => {
+  try {
+    const raw = sessionStorage.getItem(TOOLKIT_CACHE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+const writeToolkitCache = (data: ToolkitItem[]) => {
+  try {
+    sessionStorage.setItem(TOOLKIT_CACHE_KEY, JSON.stringify(data))
+  } catch {
+    // Ignore storage quota or private-mode restrictions
+  }
+}
+
+const cachedItems = isMockMode() ? null : readToolkitCache()
+const items = ref<ToolkitItem[]>(isMockMode() ? defaultItems : (cachedItems ?? []))
+const isLoading = ref(!isMockMode() && !cachedItems)
 
 const categoryList = computed(() => {
   const base = ['Semua Konten', 'Bimbingan dan Konseling', 'Mediasi Mandiri']
@@ -413,12 +435,14 @@ const fetchToolkits = async () => {
     isLoading.value = false
     return
   }
-  isLoading.value = true
+  if (items.value.length === 0) {
+    isLoading.value = true
+  }
   try {
     const res = await api.get<{ success?: boolean; data?: any[] }>('content/toolkits')
     const list = res?.data
     if (Array.isArray(list)) {
-      items.value = list.map((t: any, idx: number) => {
+      const mapped: ToolkitItem[] = list.map((t: any, idx: number) => {
         const resolvedImg = resolveApiAssetUrl(t.imageUrl || t.image)
         const resolvedPdf = resolveApiAssetUrl(t.downloadUrl || t.download_url)
         const useLocalFallback = !resolvedImg || (t.image || '').startsWith('/src/')
@@ -438,10 +462,14 @@ const fetchToolkits = async () => {
           hasPdf: Boolean(t.hasPdf && resolvedPdf),
         }
       })
+      items.value = mapped
+      writeToolkitCache(mapped)
     }
   } catch (err) {
     console.warn('ActionToolkit fetch fallback:', err)
-    items.value = defaultItems
+    if (items.value.length === 0) {
+      items.value = defaultItems
+    }
   } finally {
     isLoading.value = false
   }

@@ -990,7 +990,7 @@ const chooseOption = (opt: ScenarioOption) => {
   if (isOptionCorrect(opt)) {
     quizCorrectCount.value++
     currentStreak.value++
-    const pts = 100 + ((currentStreak.value - 1) * 25)
+    const pts = 10
     lastEarnedPoints.value = pts
     quizScore.value += pts
   } else {

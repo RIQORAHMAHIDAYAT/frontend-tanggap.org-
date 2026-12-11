@@ -559,7 +559,7 @@ const createDefaultOption = (label: string, isCorrect = false): FormOptionItem =
   impactType: isCorrect ? 'de_escalation' : 'escalation',
   impactTitle: isCorrect ? 'Jawaban Tepat' : 'Kurang Tepat',
   isRecommended: isCorrect,
-  scoreDelta: isCorrect ? 100 : 0,
+  scoreDelta: isCorrect ? 10 : 0,
 })
 
 const createDefaultQuestion = (num: number, optionCount: 2 | 4 = 4): FormScenarioItem => {
@@ -709,7 +709,7 @@ const setOptionCount = (count: 2 | 4) => {
       q.options[0].isRecommended = true
       q.options[0].impactType = 'de_escalation'
       q.options[0].impactTitle = 'Jawaban Tepat'
-      q.options[0].scoreDelta = 100
+      q.options[0].scoreDelta = 10
     }
   } else {
     while (q.options.length < 4) {
@@ -740,7 +740,7 @@ const markAsCorrectAnswer = (targetIdx: number) => {
     if (!o.impactTitle || o.impactTitle === 'Jawaban Tepat' || o.impactTitle === 'Kurang Tepat' || o.impactTitle === 'Respon') {
       o.impactTitle = isTarget ? 'Jawaban Tepat' : 'Kurang Tepat'
     }
-    o.scoreDelta = isTarget ? 100 : 0
+    o.scoreDelta = isTarget ? 10 : 0
   })
 }
 
@@ -786,7 +786,7 @@ const saveModule = async () => {
           impactType: o.isRecommended ? 'de_escalation' : 'escalation',
           impactTitle: o.impactTitle.trim() || (o.isRecommended ? 'Jawaban Tepat' : 'Kurang Tepat'),
           isRecommended: Boolean(o.isRecommended),
-          scoreDelta: o.isRecommended ? 100 : 0,
+          scoreDelta: o.isRecommended ? 10 : 0,
         })),
       })),
     }

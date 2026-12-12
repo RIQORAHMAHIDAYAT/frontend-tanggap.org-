@@ -83,7 +83,30 @@ const defaultMenuItems = [
   { label: 'Action Toolkit', path: '/action-toolkit' }
 ]
 
-const activeMenuItems = computed(() => props.menuItems && props.menuItems.length > 0 ? props.menuItems : defaultMenuItems)
+const defaultTeacherMenuItems = [
+  { label: 'Dashboard', path: '/dashboard_guru' },
+  { label: 'Monitoring Assessment', path: '/monitoring_guru' },
+  { label: 'Monitoring Gamifikasi', path: '/monitoring_gamifikasi_guru' },
+  { label: 'Amigo', path: '/amigo' },
+  { label: 'Action Toolkit', path: '/action-toolkit' }
+]
+
+const isTeacherSession = () => {
+  try {
+    const raw = localStorage.getItem('tanggap_user')
+    if (!raw) return false
+    const u = JSON.parse(raw)
+    const r = String(u?.role || '').toLowerCase()
+    return r.includes('guru') || r.includes('sekolah') || r.includes('teacher')
+  } catch {
+    return false
+  }
+}
+
+const activeMenuItems = computed(() => {
+  if (props.menuItems && props.menuItems.length > 0) return props.menuItems
+  return isTeacherSession() ? defaultTeacherMenuItems : defaultMenuItems
+})
 
 const isActive = (path: string) => {
   return route.path === path || (path !== '/dashboard' && route.path.startsWith(path))

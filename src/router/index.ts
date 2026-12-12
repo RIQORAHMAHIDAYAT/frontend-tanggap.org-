@@ -11,6 +11,7 @@ import AmigoView from '../views/dashboard/AmigoView.vue'
 import ActionToolkitView from '../views/dashboard/ActionToolkitView.vue'
 import TeacherDashboardView from '../views/dashboard/TeacherDashboardView.vue'
 import TeacherMonitoringView from '../views/dashboard/TeacherMonitoringView.vue'
+import TeacherGamificationMonitoringView from '../views/dashboard/TeacherGamificationMonitoringView.vue'
 import PengaturanView from '../views/settings/PengaturanView.vue'
 import AdminDashboardView from '../views/admin/AdminDashboardView.vue'
 import AdminPengajuanView from '../views/admin/AdminPengajuanView.vue'
@@ -21,6 +22,7 @@ import AdminAssessmentView from '../views/admin/AdminAssessmentView.vue'
 import AdminMonitoringAssessmentView from '../views/admin/AdminMonitoringAssessmentView.vue'
 import AdminKontenView from '../views/admin/AdminKontenView.vue'
 import AdminGamificationView from '../views/admin/AdminGamificationView.vue'
+import AdminMonitoringGamifikasiView from '../views/admin/AdminMonitoringGamifikasiView.vue'
 import GamificationView from '../views/dashboard/GamificationView.vue'
 import AmigoLandingView from '../views/AmigoLandingView.vue'
 
@@ -126,6 +128,12 @@ const router = createRouter({
       component: TeacherMonitoringView,
       meta: { requiresAuth: true, role: 'teacher' }
     },
+    {
+      path: '/monitoring_gamifikasi_guru',
+      name: 'monitoring_gamifikasi_guru',
+      component: TeacherGamificationMonitoringView,
+      meta: { requiresAuth: true, role: 'teacher' }
+    },
 
     // RUTE ADMINISTRATOR (Wajib Login & Role Admin)
     {
@@ -184,6 +192,12 @@ const router = createRouter({
       path: '/dashboard_admin/manajemen-gamifikasi',
       name: 'admin_gamifikasi',
       component: AdminGamificationView,
+      meta: { requiresAuth: true, role: 'admin' }
+    },
+    {
+      path: '/dashboard_admin/monitoring-gamifikasi',
+      name: 'admin_monitoring_gamifikasi',
+      component: AdminMonitoringGamifikasiView,
       meta: { requiresAuth: true, role: 'admin' }
     },
 

@@ -82,6 +82,7 @@ const menuItems = [
   { label: 'Manajemen Assessment', path: '/dashboard_admin/manajemen-assessment' },
   { label: 'Monitoring Assessment', path: '/dashboard_admin/monitoring-assessment' },
   { label: 'Manajemen Gamifikasi', path: '/dashboard_admin/manajemen-gamifikasi' },
+  { label: 'Monitoring Gamifikasi', path: '/dashboard_admin/monitoring-gamifikasi' },
   { label: 'Manajemen Konten', path: '/dashboard_admin/manajemen-konten' }
 ]
 

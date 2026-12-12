@@ -416,7 +416,8 @@ const copyClassCode = async () => {
 
 const teacherMenuItems = [
   { label: 'Dashboard', path: '/dashboard_guru' },
-  { label: 'Monitoring', path: '/monitoring_guru' },
+  { label: 'Monitoring Assessment', path: '/monitoring_guru' },
+  { label: 'Monitoring Gamifikasi', path: '/monitoring_gamifikasi_guru' },
   { label: 'Amigo', path: '/amigo' },
   { label: 'Action Toolkit', path: '/action-toolkit' }
 ]

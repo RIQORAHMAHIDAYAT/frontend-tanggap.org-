@@ -228,6 +228,31 @@
                 </div>
               </router-link>
 
+              <router-link
+                to="/monitoring_gamifikasi_guru"
+                class="bg-[#F0F5FF] hover:bg-blue-100/70 rounded-2xl p-4 sm:p-5 flex items-center justify-between transition-all group cursor-pointer block border border-blue-50"
+              >
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-2xl bg-[#DCE9FE] text-[#1E40AF] flex items-center justify-center shrink-0 shadow-2xs">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-[#1E40AF] text-base sm:text-lg group-hover:text-blue-800 transition-colors">
+                      Monitoring Gamifikasi
+                    </h4>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-0.5">
+                      Pantau nilai kuis dan progres modul siswa di kelas Anda.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="w-8 h-8 rounded-full bg-[#DCE9FE] text-[#1E40AF] flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
+                  <span class="text-sm font-bold">›</span>
+                </div>
+              </router-link>
+
               <button
                 @click="downloadReport"
                 type="button"
@@ -329,7 +354,8 @@ const copyClassCode = async () => {
 
 const teacherMenuItems = [
   { label: 'Dashboard', path: '/dashboard_guru' },
-  { label: 'Monitoring', path: '/monitoring_guru' },
+  { label: 'Monitoring Assessment', path: '/monitoring_guru' },
+  { label: 'Monitoring Gamifikasi', path: '/monitoring_gamifikasi_guru' },
   { label: 'Amigo', path: '/amigo' },
   { label: 'Action Toolkit', path: '/action-toolkit' }
 ]

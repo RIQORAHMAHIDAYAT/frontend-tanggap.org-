@@ -275,17 +275,22 @@
                 </div>
               </div>
 
-              <div>
-  <a
-    href="https://forms.gle/TPduLCyvPUUwCnGbA"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="bg-[#1E40AF] hover:bg-blue-800 text-white font-bold px-6 sm:px-7 py-2.5 sm:py-3 rounded-xl shadow-xs transition-all active:scale-95 inline-flex items-center gap-2 text-sm sm:text-base cursor-pointer"
-  >
-    <span>Mulai Pre-test</span>
-    <span>→</span>
-  </a>
-</div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  @click="startTest('pretest')"
+                  type="button"
+                  class="bg-[#1E40AF] hover:bg-blue-800 text-white font-bold px-6 sm:px-7 py-2.5 sm:py-3 rounded-xl shadow-xs transition-all active:scale-95 inline-flex items-center gap-2 text-sm sm:text-base cursor-pointer"
+                >
+                  <span>{{ testStatus.pretest ? 'Kerjakan Ulang Pre-test' : 'Mulai Pre-test' }}</span>
+                  <span>→</span>
+                </button>
+                <span
+                  v-if="testStatus.pretest"
+                  class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                >
+                  ✓ Sudah Dikerjakan
+                </span>
+              </div>
             </div>
 
             <!-- Card 2: Post-test -->
@@ -312,16 +317,21 @@
                 </div>
               </div>
 
-              <div>
-                <a
-                  :href="postTestUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  @click="startTest('posttest')"
+                  type="button"
                   class="bg-[#1E40AF] hover:bg-blue-800 text-white font-bold px-6 sm:px-7 py-2.5 sm:py-3 rounded-xl shadow-xs transition-all active:scale-95 inline-flex items-center gap-2 text-sm sm:text-base cursor-pointer"
                 >
-                  <span>Mulai Post-test</span>
+                  <span>{{ testStatus.posttest ? 'Kerjakan Ulang Post-test' : 'Mulai Post-test' }}</span>
                   <span>→</span>
-                </a>
+                </button>
+                <span
+                  v-if="testStatus.posttest"
+                  class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                >
+                  ✓ Sudah Dikerjakan
+                </span>
               </div>
             </div>
           </div>
@@ -390,25 +400,94 @@
         </div>
       </DashboardLayout>
 
-      <!-- STEP 2: Interactive Questionnaire (Matching isi_ases_00.png & isi_ases_01.png) -->
+      <!-- STEP 2: Interactive Questionnaire -->
       <AssessmentQuiz
         v-else-if="currentStep === 'quiz'"
+        :category="activeCategory"
         @back="handleQuizBack"
         @complete="onQuizComplete"
       />
 
-      <!-- STEP 3: Assessment Result (Matching hasil_ases.png) -->
+      <!-- STEP 3A: Assessment Result (Radar Chart) -->
       <AssessmentResult
-        v-else-if="currentStep === 'result' && calculatedResult"
+        v-else-if="currentStep === 'result' && activeCategory === 'assessment' && calculatedResult"
         :result-data="calculatedResult"
         @back="handleResultBack"
       />
+
+      <!-- STEP 3B: Pre-test / Post-test Result (5 Gaya Konflik) -->
+      <div
+        v-else-if="currentStep === 'result' && conflictStyleResult"
+        class="min-h-screen bg-[#FAF9FF] font-sans text-slate-800 antialiased py-6 sm:py-10 md:py-12 px-4 sm:px-6 lg:px-8"
+      >
+        <div class="max-w-3xl mx-auto">
+          <div class="mb-6">
+            <button
+              @click="handleResultBack"
+              type="button"
+              class="inline-flex items-center gap-2 text-slate-700 hover:text-[#1E40AF] font-medium text-base transition-colors cursor-pointer group focus:outline-none"
+            >
+              <span class="transform transition-transform group-hover:-translate-x-1 duration-200">←</span>
+              <span>Kembali ke Halaman Assessment</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-[#EEF4FF] text-[#1E40AF] border border-blue-200/70">
+                Hasil {{ activeCategory === 'pretest' ? 'Pre-test' : 'Post-test' }}
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                ✓ Tersimpan
+              </span>
+            </div>
+
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+                {{ conflictStyleResult.dominantStyle }}
+              </h1>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Berikut ringkasan profil gaya konflik berdasarkan jawaban {{ activeCategory === 'pretest' ? 'Pre-test' : 'Post-test' }} Anda.
+              </p>
+            </div>
+
+            <div class="space-y-4 pt-2">
+              <div
+                v-for="item in conflictStyleBars"
+                :key="item.key"
+                class="space-y-1.5"
+              >
+                <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                  <span class="text-slate-800">{{ item.title }} <span class="font-medium text-slate-500">({{ item.label }})</span></span>
+                  <span class="text-[#1E40AF]">{{ item.score }}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    class="h-full bg-[#1E40AF] rounded-full transition-all duration-500"
+                    :style="{ width: `${item.score}%` }"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+              <button
+                @click="handleResultBack"
+                type="button"
+                class="px-6 py-3 rounded-xl bg-[#1E40AF] hover:bg-blue-800 text-white font-bold text-sm sm:text-base transition-all cursor-pointer active:scale-95"
+              >
+                Selesai & Kembali
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import DashboardLayout from '../../components/layouts/DashboardLayout.vue'
 import AssessmentQuiz from '../../components/assessment/AssessmentQuiz.vue'
@@ -417,17 +496,55 @@ import {
   calculateAssessmentResult,
   type AssessmentResultData
 } from '../../data/assessmentQuestions'
-import { assessmentService } from '../../services/assessmentService'
+import {
+  assessmentService,
+  type AssessmentCategory,
+  type AssessmentQuestionItem,
+  type AssessmentStatusResponse,
+} from '../../services/assessmentService'
 
 const router = useRouter()
 const route = useRoute()
 const currentStep = ref<'intro' | 'quiz' | 'result'>('intro')
+const activeCategory = ref<AssessmentCategory>('assessment')
 const progressPercent = ref(0)
 const calculatedResult = ref<AssessmentResultData | null>(null)
+const conflictStyleResult = ref<{
+  dominantStyle: string
+  styleScores: Record<string, number>
+} | null>(null)
+const testStatus = ref<AssessmentStatusResponse>({
+  assessment: null,
+  pretest: null,
+  posttest: null,
+})
 const hasSchoolCode = ref(false)
 
-// Link Google Form Post-test Siswa
-const postTestUrl = ref('https://docs.google.com/forms/d/e/1FAIpQLSc1Fq1hMu3KEJWXjQCBE4F_PhkzvIKo0c0aMFdXOpbU4x1DmQ/viewform')
+const conflictStyleMeta: Array<{ key: string; title: string; label: string }> = [
+  { key: 'collaborating', title: 'Collaborating', label: 'Kolaborasi' },
+  { key: 'compromising', title: 'Compromising', label: 'Kompromi' },
+  { key: 'accommodating', title: 'Accommodating', label: 'Mengakomodasi' },
+  { key: 'competitive', title: 'Competitive', label: 'Kompetitif' },
+  { key: 'avoiding', title: 'Avoiding', label: 'Menghindar' },
+]
+
+const conflictStyleBars = computed(() => {
+  const scores = conflictStyleResult.value?.styleScores || {}
+  return conflictStyleMeta
+    .map(meta => ({
+      ...meta,
+      score: Math.round(scores[meta.key] ?? 60),
+    }))
+    .sort((a, b) => b.score - a.score)
+})
+
+const loadTestStatus = async () => {
+  try {
+    testStatus.value = await assessmentService.getStatus()
+  } catch {
+    // Abaikan jika belum login atau offline
+  }
+}
 
 const checkSchoolStatus = () => {
   if (route.query.status === 'locked') {
@@ -445,11 +562,14 @@ const checkSchoolStatus = () => {
 
 // Sinkronkan step dengan query URL agar tombol Back browser & tombol Kembali selalu akurat
 watch(
-  () => route.query.step,
-  (step) => {
+  () => [route.query.step, route.query.category],
+  ([step, cat]) => {
+    if (cat === 'pretest' || cat === 'posttest' || cat === 'assessment') {
+      activeCategory.value = cat
+    }
     if (step === 'quiz') {
       currentStep.value = 'quiz'
-    } else if (step === 'result' && calculatedResult.value) {
+    } else if (step === 'result' && (calculatedResult.value || conflictStyleResult.value)) {
       currentStep.value = 'result'
     } else {
       currentStep.value = 'intro'
@@ -467,6 +587,7 @@ watch(
 
 onMounted(() => {
   checkSchoolStatus()
+  loadTestStatus()
   window.addEventListener('storage', checkSchoolStatus)
 })
 
@@ -474,21 +595,24 @@ onUnmounted(() => {
   window.removeEventListener('storage', checkSchoolStatus)
 })
 
-// Mulai assessment (HANYA untuk tombol Mulai Assessment di hero card)
-const startAssessment = () => {
+const startTest = (category: AssessmentCategory) => {
+  activeCategory.value = category
   currentStep.value = 'quiz'
   router.push({
     path: '/assessment',
-    query: { ...route.query, step: 'quiz' }
+    query: { ...route.query, step: 'quiz', category }
   })
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
+
+const startAssessment = () => startTest('assessment')
 
 // Kembali dari Quiz ke Halaman Awal Assessment
 const handleQuizBack = () => {
   currentStep.value = 'intro'
   const newQuery = { ...route.query }
   delete newQuery.step
+  delete newQuery.category
   router.push({
     path: '/assessment',
     query: newQuery
@@ -501,6 +625,7 @@ const handleResultBack = () => {
   currentStep.value = 'intro'
   const newQuery = { ...route.query }
   delete newQuery.step
+  delete newQuery.category
   router.push({
     path: '/assessment',
     query: newQuery
@@ -508,18 +633,75 @@ const handleResultBack = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-const onQuizComplete = async (answers: Record<number, number>) => {
-  // Hitung hasil lokal secara instan agar radar chart langsung tampil sempurna
-  calculatedResult.value = calculateAssessmentResult(answers)
+const computeLocalConflictStyles = (
+  answers: Record<number, number>,
+  questions: AssessmentQuestionItem[],
+  scaleMax: number
+) => {
+  const buckets: Record<string, { total: number; count: number }> = {
+    competitive: { total: 0, count: 0 },
+    avoiding: { total: 0, count: 0 },
+    accommodating: { total: 0, count: 0 },
+    compromising: { total: 0, count: 0 },
+    collaborating: { total: 0, count: 0 },
+  }
+  const midpoint = (scaleMax + 1) / 2
+  const divisor = Math.max(1, scaleMax - 1)
+
+  for (const q of questions) {
+    const dim = q.dimension.toLowerCase()
+    if (buckets[dim]) {
+      buckets[dim].total += answers[q.id] ?? midpoint
+      buckets[dim].count += 1
+    }
+  }
+
+  const scores: Record<string, number> = {}
+  for (const [key, b] of Object.entries(buckets)) {
+    if (b.count === 0) {
+      scores[key] = 60
+    } else {
+      const mean = b.total / b.count
+      scores[key] = Math.round(((mean - 1) / divisor) * 80 + 20)
+    }
+  }
+
+  const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0]?.[0] || 'collaborating'
+  const topTitle = conflictStyleMeta.find(m => m.key === top)?.title || 'Collaborating'
+  return {
+    dominantStyle: `Dominan ${topTitle}`,
+    styleScores: scores,
+  }
+}
+
+const onQuizComplete = async (payload: {
+  answers: Record<number, number>
+  category: AssessmentCategory
+  scaleMax: number
+  questions: AssessmentQuestionItem[]
+}) => {
+  activeCategory.value = payload.category
   progressPercent.value = 100
+
+  if (payload.category === 'assessment') {
+    calculatedResult.value = calculateAssessmentResult(payload.answers)
+    conflictStyleResult.value = null
+  } else {
+    calculatedResult.value = null
+    conflictStyleResult.value = computeLocalConflictStyles(
+      payload.answers,
+      payload.questions,
+      payload.scaleMax
+    )
+  }
+
   currentStep.value = 'result'
   router.push({
     path: '/assessment',
-    query: { ...route.query, step: 'result' }
+    query: { ...route.query, step: 'result', category: payload.category }
   })
   window.scrollTo({ top: 0, behavior: 'smooth' })
 
-  // Kirimkan jawaban ke backend di background (dengan graceful fallback)
   try {
     const schoolCode = localStorage.getItem('tanggap_school_code') || undefined
     let currentUserId: string | number | undefined = undefined
@@ -531,11 +713,21 @@ const onQuizComplete = async (answers: Record<number, number>) => {
       }
     } catch {}
 
-    await assessmentService.submitAssessment({
-      answers,
+    const res = await assessmentService.submitAssessment({
+      answers: payload.answers,
+      category: payload.category,
+      scaleMax: payload.scaleMax,
       schoolCode,
       userId: currentUserId,
     })
+
+    if (payload.category !== 'assessment' && res.details?.styleScores) {
+      conflictStyleResult.value = {
+        dominantStyle: res.dominantStyle || conflictStyleResult.value?.dominantStyle || 'Selesai',
+        styleScores: res.details.styleScores,
+      }
+    }
+    loadTestStatus()
   } catch (err) {
     console.warn('Backend assessment submission fallback:', err)
   }

@@ -53,6 +53,17 @@ export interface AssessmentResultResponse {
   description?: string
   details?: {
     scores?: Record<string, number>
+    rawTotals?: Record<string, number>
+    maxScores?: Record<string, number>
+    dominantTraits?: Array<{
+      type: string
+      title: string
+      tagline: string
+      description: string
+      bgBadgeColor?: string
+      iconColor?: string
+      iconType?: string
+    }>
     styleScores?: Record<string, number>
     dominantStyleDetails?: ConflictStyleDetail[]
     summaryTitle?: string

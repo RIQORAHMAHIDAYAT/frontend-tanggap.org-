@@ -491,11 +491,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import DashboardLayout from '../../components/layouts/DashboardLayout.vue'
 import AssessmentQuiz from '../../components/assessment/AssessmentQuiz.vue'
-import AssessmentResult from '../../components/assessment/AssessmentResult.vue'
-import {
-  calculateAssessmentResult,
-  type AssessmentResultData
-} from '../../data/assessmentQuestions'
+import AssessmentResult, { type PersonaResultData } from '../../components/assessment/AssessmentResult.vue'
 import {
   assessmentService,
   type AssessmentCategory,
@@ -508,7 +504,7 @@ const route = useRoute()
 const currentStep = ref<'intro' | 'quiz' | 'result'>('intro')
 const activeCategory = ref<AssessmentCategory>('assessment')
 const progressPercent = ref(0)
-const calculatedResult = ref<AssessmentResultData | null>(null)
+const calculatedResult = ref<PersonaResultData | null>(null)
 const conflictStyleResult = ref<{
   dominantStyle: string
   styleScores: Record<string, number>
@@ -674,6 +670,103 @@ const computeLocalConflictStyles = (
   }
 }
 
+const personaDefinitions: Record<string, {
+  type: string
+  title: string
+  tagline: string
+  description: string
+  bgBadgeColor: string
+}> = {
+  mentor: {
+    type: 'mentor',
+    title: 'Mentor',
+    tagline: 'Berperan sebagai pendamping yang fokus pada motivasi dan keseimbangan emosi.',
+    description: 'Memiliki kecenderungan kuat pada peran pendampingan, perhatian terhadap kondisi emosional, serta penyesuaian materi dengan lingkungan sekitar.',
+    bgBadgeColor: 'bg-blue-50 text-blue-700',
+  },
+  energizer: {
+    type: 'energizer',
+    title: 'Energizer',
+    tagline: 'Menghidupkan interaksi sosial, antusiasme, dan semangat belajar.',
+    description: 'Berorientasi pada keaktifan interaksi, membangun antusiasme bersama, serta mendorong perubahan perilaku sosial ke arah positif.',
+    bgBadgeColor: 'bg-amber-50 text-amber-600',
+  },
+  pragmatist: {
+    type: 'pragmatist',
+    title: 'Pragmatist',
+    tagline: 'Mengutamakan kesederhanaan, efektivitas praktis, dan sarana yang tersedia.',
+    description: 'Cenderung memilih langkah yang sederhana, realistis, dan memaksimalkan sarana yang ada tanpa bergantung pada hal yang rumit.',
+    bgBadgeColor: 'bg-emerald-50 text-emerald-700',
+  },
+  innovator: {
+    type: 'innovator',
+    title: 'Innovator',
+    tagline: 'Terbuka pada teknologi digital, penalaran logis, dan visual modern.',
+    description: 'Mengutamakan alur terstruktur, penguasaan teknologi digital visual, serta multimedia interaktif untuk hasil yang terukur.',
+    bgBadgeColor: 'bg-indigo-50 text-indigo-700',
+  },
+  conformist: {
+    type: 'conformist',
+    title: 'Conformist',
+    tagline: 'Konsisten mengikuti aturan baku, keteraturan, dan standar formal.',
+    description: 'Menekankan ketepatan prosedur, kepatuhan pada kurikulum atau aturan formal, serta perencanaan yang rapi dan konsisten.',
+    bgBadgeColor: 'bg-slate-100 text-slate-700',
+  },
+}
+
+const computeLocalFivePersonas = (
+  answers: Record<number, number>,
+  questions: AssessmentQuestionItem[],
+  scaleMax: number
+): PersonaResultData => {
+  const buckets: Record<string, { total: number; count: number }> = {
+    mentor: { total: 0, count: 0 },
+    energizer: { total: 0, count: 0 },
+    pragmatist: { total: 0, count: 0 },
+    innovator: { total: 0, count: 0 },
+    conformist: { total: 0, count: 0 },
+  }
+  const midpoint = (scaleMax + 1) / 2
+
+  for (const q of questions) {
+    const dim = q.dimension.toLowerCase()
+    if (buckets[dim]) {
+      buckets[dim].total += answers[q.id] ?? midpoint
+      buckets[dim].count += 1
+    }
+  }
+
+  const rawTotals: Record<string, number> = {}
+  const maxScores: Record<string, number> = {}
+  const scores: Record<string, number> = {}
+
+  for (const [key, b] of Object.entries(buckets)) {
+    const maxForPersona = b.count > 0 ? b.count * scaleMax : 7 * scaleMax
+    const total = b.count > 0 ? Math.round(b.total * 10) / 10 : Math.round(7 * midpoint * 10) / 10
+    rawTotals[key] = total
+    maxScores[key] = maxForPersona
+    scores[key] = Math.round((total / Math.max(1, maxForPersona)) * 100)
+  }
+
+  const sorted = Object.entries(rawTotals).sort((a, b) => b[1] - a[1])
+  const top1 = sorted[0]?.[0] || 'mentor'
+  const top2 = sorted[1]?.[0] || 'innovator'
+  const p1 = personaDefinitions[top1]
+  const p2 = personaDefinitions[top2]
+
+  return {
+    scores,
+    rawTotals,
+    maxScores,
+    dominantTraits: [p1, p2],
+    summaryTitle: `Persona Utama: ${p1.title}`,
+    summaryParagraphs: [
+      `Hasil identifikasi menunjukkan kecenderungan utama pada Persona ${p1.title} (${rawTotals[top1]}/${maxScores[top1]} poin), diikuti Persona Sekunder ${p2.title} (${rawTotals[top2]}/${maxScores[top2]} poin).`,
+      `Kesimpulan Strategis: ${p1.description} Dukungan fitur yang sejalan dengan karakter ${p1.title} serta pendekatan ${p2.title} akan memaksimalkan efektivitas pembelajaran dan pendampingan.`,
+    ],
+  }
+}
+
 const onQuizComplete = async (payload: {
   answers: Record<number, number>
   category: AssessmentCategory
@@ -684,7 +777,11 @@ const onQuizComplete = async (payload: {
   progressPercent.value = 100
 
   if (payload.category === 'assessment') {
-    calculatedResult.value = calculateAssessmentResult(payload.answers)
+    calculatedResult.value = computeLocalFivePersonas(
+      payload.answers,
+      payload.questions,
+      payload.scaleMax
+    )
     conflictStyleResult.value = null
   } else {
     calculatedResult.value = null
@@ -721,7 +818,16 @@ const onQuizComplete = async (payload: {
       userId: currentUserId,
     })
 
-    if (payload.category !== 'assessment' && res.details?.styleScores) {
+    if (payload.category === 'assessment' && res.details?.scores) {
+      calculatedResult.value = {
+        scores: res.details.scores,
+        rawTotals: res.details.rawTotals,
+        maxScores: res.details.maxScores,
+        dominantTraits: res.details.dominantTraits || calculatedResult.value?.dominantTraits || [],
+        summaryTitle: res.details.summaryTitle || res.dominantStyle || 'Hasil Assessment',
+        summaryParagraphs: res.details.summaryParagraphs || calculatedResult.value?.summaryParagraphs || [],
+      }
+    } else if (payload.category !== 'assessment' && res.details?.styleScores) {
       conflictStyleResult.value = {
         dominantStyle: res.dominantStyle || conflictStyleResult.value?.dominantStyle || 'Selesai',
         styleScores: res.details.styleScores,

@@ -304,16 +304,20 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Bagian (Halaman)
+              Bagian / Kategori Soal
             </label>
-            <input
+            <select
               v-model.number="form.phase"
-              type="number"
-              min="1"
-              max="10"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1E40AF]"
-            />
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#1E40AF]"
+            >
+              <option
+                v-for="ph in availablePhases"
+                :key="ph.value"
+                :value="ph.value"
+              >
+                {{ ph.label }}
+              </option>
+            </select>
           </div>
         </div>
 
@@ -464,10 +468,11 @@ const scaleOptions = computed(() => {
 const availableDimensions = computed(() => {
   if (activeTab.value === 'assessment') {
     return [
-      { value: 'koleris', label: 'Koleris' },
-      { value: 'melankolis', label: 'Melankolis' },
-      { value: 'plegmatis', label: 'Plegmatis' },
-      { value: 'sanguinis', label: 'Sanguinis' },
+      { value: 'mentor', label: 'Mentor' },
+      { value: 'energizer', label: 'Energizer' },
+      { value: 'pragmatist', label: 'Pragmatist' },
+      { value: 'innovator', label: 'Innovator' },
+      { value: 'conformist', label: 'Conformist' },
     ]
   }
   return [
@@ -476,6 +481,27 @@ const availableDimensions = computed(() => {
     { value: 'accommodating', label: 'Accommodating' },
     { value: 'compromising', label: 'Compromising' },
     { value: 'collaborating', label: 'Collaborating' },
+  ]
+})
+
+const availablePhases = computed(() => {
+  if (activeTab.value === 'assessment') {
+    return [
+      { value: 1, label: '1. Peran Mengajar (Instructional Role)' },
+      { value: 2, label: '2. Ukuran Keberhasilan (Success Metrics)' },
+      { value: 3, label: '3. Target Pembelajaran (Learning Goals)' },
+      { value: 4, label: '4. Kesesuaian Materi (Content Integrity)' },
+      { value: 5, label: '5. Kebiasaan Mengajar (Usage Pattern)' },
+      { value: 6, label: '6. Pemilihan Media Belajar (Media Selection)' },
+      { value: 7, label: '7. Pandangan Fasilitas Sekolah (Infrastructure View)' },
+    ]
+  }
+  return [
+    { value: 1, label: 'Bagian 1' },
+    { value: 2, label: 'Bagian 2' },
+    { value: 3, label: 'Bagian 3' },
+    { value: 4, label: 'Bagian 4' },
+    { value: 5, label: 'Bagian 5' },
   ]
 })
 
